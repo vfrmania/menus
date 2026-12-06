@@ -74,7 +74,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.2</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.3</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -129,8 +129,8 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v1.2';
-const NOUVEAUTES = 'v1.2 — Étape 2 : mettez des recettes en favoris (⭐) : elles seront proposées plus fréquemment.';
+const VERSION = 'v1.3';
+const NOUVEAUTES = 'v1.3 — Badge « 🌿 De saison » sur les recettes dont les fruits et légumes principaux sont de saison ce mois-ci.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -138,6 +138,28 @@ function voirNouveautes() {
 }
 if (localStorage.getItem('menusVersion') !== VERSION) {
   document.addEventListener('DOMContentLoaded', () => document.getElementById('badgeNouveau').classList.remove('cache'));
+}
+
+const SAISON = {
+  'courgette':[6,7,8,9,10],'brocoli':[9,10,11,12,1,2,3],'tomate':[6,7,8,9,10],'tomates cerises':[6,7,8,9,10],
+  'poireau':[10,11,12,1,2,3,4],'endive':[11,12,1,2,3],'fenouil':[7,8,9,10,11],'chou-fleur':[9,10,11,12,1,2],
+  'haricots verts':[6,7,8,9,10],'haricot vert':[6,7,8,9,10],'petits pois':[5,6,7,8],'patate douce':[10,11,12,1,2,3],
+  'épinard':[4,5,9,10,11],'épinards':[4,5,9,10,11],'concombre':[6,7,8,9],'rutabaga':[10,11,12,1,2,3],
+  'potiron':[10,11,12],'aubergine':[6,7,8,9],'poivron':[6,7,8,9,10],'citron':[12,1,2,3],
+  'champignon':[9,10,11,12,1,2,3],'champignons':[9,10,11,12,1,2,3],'céleri-rave':[10,11,12,1,2],
+  'pois gourmand':[5,6,7,8],'légumes de saison':[6,7,8,9,10],'salade':[4,5,6,7,8,9,10,11]
+};
+function saisonHTML(p) {
+  const mois = new Date().getMonth() + 1;
+  const trouves = [];
+  p.ing.forEach(i => {
+    const il = i.toLowerCase();
+    for (const k in SAISON) {
+      if (il.includes(k) && SAISON[k].includes(mois) && !trouves.includes(k)) { trouves.push(k); }
+    }
+  });
+  if (!trouves.length) return '';
+  return '<div class="item">🌿 <b>De saison</b> : ' + trouves.slice(0, 3).join(', ') + '</div>';
 }
 
 let N = 0;
@@ -206,6 +228,7 @@ function cartesPlat(p, estValide, pers) {
   html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b><small>' + p.desc + '</small>';
   html += '<div class="plages">';
   html += '<div class="item"><span title="préparation">🔪 ' + p.p + ' min</span> <span title="cuisson">🔥 ' + p.c + ' min</span> <span class="total" title="temps total">⏱️ ' + total + ' min</span></div>';
+  html += saisonHTML(p);
   html += '</div>';
   html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
   html += '</div></div>';
