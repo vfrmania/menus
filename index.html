@@ -89,7 +89,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.12</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.13</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -182,7 +182,7 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.12';
+const VERSION = 'v2.13';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -406,6 +406,13 @@ function afficher() {
     CATALOGUE.filter(p => correspond(p) && !estBanni(p) && !propositions.some(x => x.id === p.id) && !valides.some(v => v.plat.id === p.id)).forEach(p => cont.appendChild(cartesPlat(p, false)));
   }
   if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ». <button class="btn" style="font-size:.85rem;padding:.4rem .9rem" onclick="demanderRecettes()">🆕 Ajouter 5 nouvelles recettes sur ce thème</button></p>';
+  const mp = document.getElementById('menusPlats');
+  mp.innerHTML = '';
+  document.getElementById('menusVides').style.display = menusEngages.length ? 'none' : '';
+  const bm = document.getElementById('badgeMenus');
+  bm.classList.toggle('cache', menusEngages.length === 0);
+  bm.textContent = menusEngages.length;
+  menusEngages.forEach(v => mp.appendChild(cartesPlat(v.plat, true, v.pers, true, true)));
   const nb = nbTour;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N + (valides.length > nb ? ' — ' + valides.length + ' plat(s) au total dans « Menus selectionnés »' : '');
@@ -578,13 +585,6 @@ function genererCourses() {
   out += '<button class="btn" onclick="validerPanier()">✓ Valider le panier</button>';
   out += '<div id="finalCourses" class="cache"><p><b>✅ Panier validé !</b> <span id="resumePanier"></span></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button> <button class="btn" style="font-size:.9rem" onclick="envoyerBring()">📤 Envoyer vers Bring!</button> <button class="copier" onclick="configurerBring()" title="Changer le compte Bring!">⚙️</button></div>';
   cont.innerHTML = out;
-  const mp = document.getElementById('menusPlats');
-  mp.innerHTML = '';
-  document.getElementById('menusVides').style.display = menusEngages.length ? 'none' : '';
-  const bm = document.getElementById('badgeMenus');
-  bm.classList.toggle('cache', menusEngages.length === 0);
-  bm.textContent = menusEngages.length;
-  menusEngages.forEach(v => mp.appendChild(cartesPlat(v.plat, true, v.pers, true, true)));
 }
 
 function toggleStock(idx) {
