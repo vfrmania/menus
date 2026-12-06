@@ -81,7 +81,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.0</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.1</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -145,7 +145,7 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v2.0';
+const VERSION = 'v2.1';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -191,6 +191,17 @@ function saisonHTML(p) {
 let N = 0;
 let propositions = [];
 let valides = [];
+const CLE_MENUS = 'menusValides';
+function sauverMenus() { sauverCle(CLE_MENUS, valides.map(v => v.plat.id + ':' + v.pers)); }
+function chargerMenus() {
+  return chargerCle(CLE_MENUS).map(s => {
+    const t = String(s).split(':');
+    const p = CATALOGUE.find(x => x.id === parseInt(t[0], 10));
+    return (p && !estBanni(p)) ? { plat: p, pers: parseInt(t[1], 10) || 2 } : null;
+  }).filter(Boolean);
+}
+valides = chargerMenus();
+let nbTour = 0;
 let refus = new Set();
 
 function lirePers() {
@@ -211,7 +222,8 @@ function demarrer() {
   const nbDispo = CATALOGUE.filter(p => !estBanni(p)).length;
   if (n > nbDispo) { n = nbDispo; document.getElementById('nbPlats').value = n; alert('Le catalogue contient ' + n + ' plats disponibles (hors ingrédients bannis), c\u2019est le maximum.'); }
   N = n;
-  valides = []; refus = new Set();
+  nbTour = 0;
+  refus = new Set();
   propositions = tirer(n);
   document.getElementById('zonePlats').classList.remove('cache');
   afficher();
@@ -247,7 +259,7 @@ function detailHTML(p) {
     '</div>';
 }
 
-function cartesPlat(p, estValide, pers) {
+function cartesPlat(p, estValide, pers, detailOuvert) {
   let div = document.createElement('div');
   div.className = 'plat' + (estValide ? ' valide' : '');
   let total = p.p + p.c;
@@ -264,13 +276,13 @@ function cartesPlat(p, estValide, pers) {
   html += '<button class="star' + (FAVORIS.includes(p.id) ? ' actif' : '') + '" onclick="toggleFavori(' + p.id + ')" title="' + (FAVORIS.includes(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris : proposé plus fréquemment') + '">' + (FAVORIS.includes(p.id) ? '⭐' : '☆') + '</button>';
   if (estValide) {
     html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
-    html += '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
+    html += '<button class="refuser" onclick="recetteRealisee(' + p.id + ')" title="Retire ce plat des Menus selectionnés">✅ Recette réalisée</button>';
   } else {
     html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
     html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
   }
   html += '</div>';
-  html += '<div class="detail cache" id="det' + p.id + '">' + detailHTML(p).replace('<div class="detail">', '').replace(/<\/div>$/, '') + '</div>';
+  html += '<div class="detail' + (detailOuvert ? '' : ' cache') + '" id="det' + p.id + '">' + detailHTML(p).replace('<div class="detail">', '').replace(/<\/div>$/, '') + '</div>';
   div.innerHTML = html;
   return div;
 }
@@ -290,7 +302,7 @@ function basculeIng(ev, id, idx) {
   sauverCle(CLE_ING, ING_BANNIS);
   // retirer des propositions les plats contenant l'ingrédient banni
   propositions = propositions.filter(q => !estBanni(q));
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
   afficher();
   const d = document.getElementById('det' + id);
   if (d) d.classList.remove('cache');
@@ -301,9 +313,9 @@ function nePlusProposer(id) {
   if (!PLATS_BANNIS.includes(id)) PLATS_BANNIS.push(id);
   sauverCle(CLE_PLAT, PLATS_BANNIS);
   propositions = propositions.filter(q => q.id !== id);
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
   valides = valides.filter(v => v.plat.id !== id);
-  if (propositions.length === 0 && valides.length < N) {
+  if (propositions.length === 0 && nbTour < N) {
     alert('Recette retirée. Tous les autres plats du catalogue ont été vus ou bannis : Vibe en ajoutera de nouveaux.');
   }
   afficher();
@@ -350,9 +362,9 @@ function afficher() {
     CATALOGUE.filter(p => correspond(p) && !estBanni(p) && !propositions.some(x => x.id === p.id) && !valides.some(v => v.plat.id === p.id)).forEach(p => cont.appendChild(cartesPlat(p, false)));
   }
   if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ». <button class="btn" style="font-size:.85rem;padding:.4rem .9rem" onclick="demanderRecettes()">🆕 Ajouter 5 nouvelles recettes sur ce thème</button></p>';
-  const nb = valides.length;
+  const nb = nbTour;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
-  document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
+  document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N + (valides.length > nb ? ' — ' + valides.length + ' plat(s) au total dans « Menus selectionnés »' : '');
   if (nb === N && N > 0) {
     document.getElementById('resume').classList.remove('cache');
     genererCourses();
@@ -370,21 +382,24 @@ function valider(id) {
   let p = propositions.find(x => x.id === id);
   if (!p) p = CATALOGUE.find(x => x.id === id);
   valides.push({ plat: p, pers: p._pers || lirePers() });
+  nbTour++;
+  sauverMenus();
   propositions = propositions.filter(x => x.id !== id);
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
   afficher();
 }
 
-function annulerValidation(id) {
+function recetteRealisee(id) {
   valides = valides.filter(v => v.plat.id !== id);
-  if (propositions.length < N - valides.length) propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  sauverMenus();
+  if (!document.getElementById('resume').classList.contains('cache')) genererCourses();
   afficher();
 }
 
 function refuserPlat(id) {
   refus.add(id);
   propositions = propositions.filter(x => x.id !== id);
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
   if (propositions.length === 0 && valides.length < N) {
     alert('Tous les plats du catalogue ont été vus ! Vibe en ajoutera de nouveaux.');
   }
@@ -394,6 +409,7 @@ function refuserPlat(id) {
 function chiffrer(id, delta) {
   const v = valides.find(x => x.plat.id === id);
   v.pers = Math.min(12, Math.max(1, v.pers + delta));
+  sauverMenus();
   afficher();
 }
 function setPers(id, val) {
@@ -401,6 +417,7 @@ function setPers(id, val) {
   let nv = parseInt(val, 10);
   if (isNaN(nv) || nv < 1) nv = 2;
   v.pers = Math.min(12, nv);
+  sauverMenus();
   afficher();
 }
 function chiffrerProp(id, delta, btn) {
@@ -420,14 +437,14 @@ function reintegrerIng(k) {
   const i = ING_BANNIS.indexOf(k);
   if (i >= 0) ING_BANNIS.splice(i, 1);
   sauverCle(CLE_ING, ING_BANNIS);
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
   afficher();
 }
 function reintegrerPlat(id) {
   const i = PLATS_BANNIS.indexOf(id);
   if (i >= 0) PLATS_BANNIS.splice(i, 1);
   sauverCle(CLE_PLAT, PLATS_BANNIS);
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
   afficher();
 }
 
@@ -517,8 +534,8 @@ function genererCourses() {
   const bm = document.getElementById('badgeMenus');
   bm.classList.toggle('cache', valides.length === 0);
   bm.textContent = valides.length;
-  valides.forEach(v => mp.appendChild(cartesPlat(v.plat, true, v.pers)));
-  if (valides.length >= N && window.__basculeFaite !== true) {
+  valides.forEach(v => mp.appendChild(cartesPlat(v.plat, true, v.pers, true)));
+  if (nbTour >= N && N > 0 && window.__basculeFaite !== true) {
     window.__basculeFaite = true;
     montrerOnglet('menus');
   }
