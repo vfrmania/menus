@@ -36,6 +36,8 @@
   .lienDetail { font-size:.8rem; color:var(--green); font-weight:600; }
   .plages { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; font-size:.85rem; color:#555; align-items:center; }
   .plages .item { display:flex; align-items:center; gap:.35rem; }
+  .sante-ok { color:var(--green); font-weight:600; }
+  .sante-ko { color:#999; opacity:.75; }
   .apps span { background:var(--green-l); color:var(--green); border-radius:14px; padding:.1rem .6rem; margin-right:.25rem; display:inline-block; }
   .total { font-weight:700; color:var(--green); }
   .actions { display:flex; flex-direction:column; align-items:stretch; gap:.5rem; justify-self:end; width:150px; }
@@ -98,7 +100,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.28</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.29</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -140,7 +142,7 @@
         </div>
       </div>
       <div id="zonePlats" class="cache">
-          <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette.</p>
+          <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. <span title="Logo santé sur chaque carte">💚 <b>Équilibré</b></span> = valeurs par personne dans nos repères (glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g) ; 🤍 <b>À limiter</b> = au moins un repère dépassé (détail au survol).</p>
           <div class="recherche" style="margin:.6rem 0"><input type="text" id="recherche" placeholder="🔎 Rechercher (nom, description, ingrédient) — accents ignorés…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">🆕 Nouvelles recettes</button></div>
           <div id="filtresCat" style="margin:.2rem 0 .4rem"><button class="chipCat" data-cat="" onclick="filtrerCat('')">Tous</button> <button class="chipCat" data-cat="Poisson" onclick="filtrerCat('Poisson')">🐟 Poisson</button> <button class="chipCat" data-cat="Volaille" onclick="filtrerCat('Volaille')">🍗 Volaille</button> <button class="chipCat" data-cat="Viande" onclick="filtrerCat('Viande')">🥩 Viande</button> <button class="chipCat" data-cat="Œufs" onclick="filtrerCat('Œufs')">🥚 Œufs</button> <button class="chipCat" data-cat="Légumineuses" onclick="filtrerCat('Légumineuses')">🫘 Légumineuses</button> <button class="chipCat" data-cat="Soupe" onclick="filtrerCat('Soupe')">🍲 Soupe</button> <button class="chipCat" data-cat="Végétarien" onclick="filtrerCat('Végétarien')">🥗 Végétarien</button> <button class="chipCat" data-cat="🌍 Monde" onclick="filtrerCat('🌍 Monde')">🌍 Monde</button> <button class="chipCat" data-cat="Classiques français" onclick="filtrerCat('Classiques français')">🇫🇷 Classiques</button> <button class="chipCat" data-cat="Nord-Picardie-Belgique" onclick="filtrerCat('Nord-Picardie-Belgique')">🍻 Nord</button></div>
           <div class="barre"><div id="progression" style="width:0%"></div></div>
@@ -192,8 +194,8 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.28';
-const NOUVEAUTES = 'v2.28 — 50 nouveaux classiques de la gastronomie française : Tournedos Rossini, entrecôte marchand de vin, rognons à la moutarde, tête de veau gribiche, tripes à la mode de Caen, pâté lorrain, pâté en croûte, rillettes de canard, caille aux raisins, axoa de veau, poulet Gaston Gérard, oeufs en meurette, salade lyonnaise, crème de champignons, sandre beurre blanc, saumon à l unilatéral, truite aux amandes, maquereaux au vin blanc, bar en croûte de sel, mouclade, merlan à la crème, tapenade, cèpes à la bordelaise, petits pois à la française, asperges mousseline, épinards à la crème, ratatouille provençale, veau à la corsa, miroton de boeuf, tarte fine tomates-moutarde, chou rouge aux châtaignes, dorade au fenouil, ris de veau aux girolles, soufflé au fromage, salade d endives aux noix, carottes à la Vichy, crème Saint-Germain, paupiettes de veau, rôti de porc à la moutarde, macédoine de légumes, faisan rôti aux pommes, anchoïade, diots de Savoie, socca, pan bagnat, lamproie à la bordelaise.';
+const VERSION = 'v2.29';
+const NOUVEAUTES = 'v2.29 — Nouvel indicateur santé sur chaque carte de recette : le logo 💚 Équilibré est activé quand les valeurs nutritionnelles par personne respectent nos repères (glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g), sinon il passe en 🤍 À limiter avec le détail au survol. Le catalogue reste à 1050 recettes dont les 50 classiques français ajoutés en v2.28.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -234,6 +236,19 @@ function saisonHTML(p) {
   });
   if (!trouves.length) return '';
   return '<div class="item">🌿 <b>De saison</b> : ' + trouves.slice(0, 3).join(', ') + '</div>';
+}
+
+// Indicateur santé : logo 💚 activé quand les valeurs nutritionnelles par personne
+// respectent nos repères : glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g.
+function santeHTML(p) {
+  const depasse = [];
+  if (p.g > 50) depasse.push('glucides : ' + p.g + ' g (repère ≤ 50 g)');
+  if (p.s > 1) depasse.push('sel : ' + p.s.toFixed(1) + ' g (repère ≤ 1 g)');
+  if (p.f > 4) depasse.push('graisses saturées : ' + p.f.toFixed(1) + ' g (repère ≤ 4 g)');
+  if (!depasse.length) {
+    return '<div class="item sante-ok" title="Valeurs nutritionnelles par personne dans nos repères : glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g">💚 <b>Équilibré</b></div>';
+  }
+  return '<div class="item sante-ko" title="Hors repères nutritionnels par personne : ' + depasse.join(' · ') + '">🤍 <b>À limiter</b></div>';
 }
 
 let N = 0;
@@ -337,6 +352,7 @@ function cartesPlat(p, estValide, pers, detailOuvert, realise) {
   html += '<div class="plages">';
   html += '<div class="item"><span title="préparation">🔪 ' + p.p + ' min</span> <span title="cuisson">🔥 ' + p.c + ' min</span> <span class="total" title="temps total">⏱️ ' + total + ' min</span></div>';
   html += saisonHTML(p);
+  html += santeHTML(p);
   html += '</div>';
   html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
   html += '</div></div>';
@@ -826,8 +842,7 @@ async function chargementSync(verbeux) {
 function coursesTexte() { return ((window.__panierValide && window.__coursesFinal) ? window.__coursesFinal : (window.__courses || [])).join('\n'); }
 function copierTexte(t) {
   const ta = document.createElement('textarea');
-  ta.value = t; document.body.appendChild(ta); ta.select();
-  document.execCommand('copy'); document.body.removeChild(ta);
+  ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
   alert('Copié !');
 }
 function imprimerCourses() {
