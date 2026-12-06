@@ -140,6 +140,16 @@ if (localStorage.getItem('menusVersion') !== VERSION) {
   document.addEventListener('DOMContentLoaded', () => document.getElementById('badgeNouveau').classList.remove('cache'));
 }
 
+const CLE_FAV = 'menusFavoris';
+let FAVORIS = chargerCle(CLE_FAV);
+function sauverFavoris() { sauverCle(CLE_FAV, FAVORIS); }
+function toggleFavori(id) {
+  const i = FAVORIS.indexOf(id);
+  if (i >= 0) FAVORIS.splice(i, 1); else FAVORIS.push(id);
+  sauverFavoris();
+  afficher();
+}
+
 const SAISON = {
   'courgette':[6,7,8,9,10],'brocoli':[9,10,11,12,1,2,3],'tomate':[6,7,8,9,10],'tomates cerises':[6,7,8,9,10],
   'poireau':[10,11,12,1,2,3,4],'endive':[11,12,1,2,3],'fenouil':[7,8,9,10,11],'chou-fleur':[9,10,11,12,1,2],
