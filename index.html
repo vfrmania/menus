@@ -101,6 +101,7 @@
         <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients et valeurs nutritives : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette.</p>
         <div class="barre"><div id="progression" style="width:0%"></div></div>
         <p id="compteur" style="font-size:.9rem;color:#555"></p>
+        <div id="zoneBannis"></div>
         <div id="listePlats"></div>
         <div id="resume" class="cache">
           <p><b>Étape 3 :</b> Sélection complète ! Copiez ce résumé et envoyez-le dans la conversation Vibe pour que les recettes détaillées soient publiées et la liste Bring! mise à jour.</p>
@@ -177,7 +178,6 @@ function cartesPlat(p, estValide, pers) {
   html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b><small>' + p.desc + '</small>';
   html += '<div class="plages">';
   html += '<div class="item">⏱️ <span title="préparation">' + p.p + ' min</span> + <span title="cuisson">' + p.c + ' min</span> = <span class="total" title="temps total">' + total + ' min</span></div>';
-  html += '<div class="item">🥔 ~' + p.g + ' g glucides/pers.</div>';
   html += '</div>';
   html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
   html += '<div class="lienDetail">▾ Détails et ingrédients</div>';
@@ -232,6 +232,14 @@ function nePlusProposer(id) {
 }
 
 function afficher() {
+  const zb = document.getElementById('zoneBannis');
+  if (ING_BANNIS.length || PLATS_BANNIS.length) {
+    let b = '<div class="detail" style="margin:.6rem 0"><b>🚫 Éléments bannis</b> — cliquez pour réintégrer :<br>';
+    ING_BANNIS.forEach(k => { b += '<span class="ing banni" title="Réintégrer" onclick="reintegrerIng(\'' + k + '\')">' + k + '</span>'; });
+    PLATS_BANNIS.forEach(id => { const pp = CATALOGUE.find(x => x.id === id); if (pp) b += '<span class="ing banni" title="Réintégrer" onclick="reintegrerPlat(' + id + ')">' + pp.nom + '</span>'; });
+    b += '</div>';
+    zb.innerHTML = b;
+  } else { zb.innerHTML = ''; }
   const cont = document.getElementById('listePlats');
   cont.innerHTML = '';
   propositions.forEach(p => cont.appendChild(cartesPlat(p, false)));
@@ -298,6 +306,21 @@ function setPersProp(id, val) {
   let nv = parseInt(val, 10);
   if (isNaN(nv) || nv < 1) nv = lirePers();
   p._pers = Math.min(12, nv);
+}
+
+function reintegrerIng(k) {
+  const i = ING_BANNIS.indexOf(k);
+  if (i >= 0) ING_BANNIS.splice(i, 1);
+  sauverCle(CLE_ING, ING_BANNIS);
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  afficher();
+}
+function reintegrerPlat(id) {
+  const i = PLATS_BANNIS.indexOf(id);
+  if (i >= 0) PLATS_BANNIS.splice(i, 1);
+  sauverCle(CLE_PLAT, PLATS_BANNIS);
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  afficher();
 }
 
 function copierResume() {
