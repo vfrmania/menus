@@ -81,7 +81,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.3</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.4</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -102,6 +102,11 @@
   <section>
     <h2>🍽️ Vos menus</h2>
     <div class="card">
+      <div id="onglets">
+        <button id="tab-selection" class="onglet actif" onclick="montrerOnglet('selection')">🎯 Selection des prochains repas</button>
+        <button id="tab-menus" class="onglet" onclick="montrerOnglet('menus')">📋 Menus selectionnés <span id="badgeMenus" class="cache"></span></button>
+      </div>
+      <div id="panneauSelection">
       <p><b>Étape 1 :</b> Configurez votre semaine, puis lancez les propositions.</p>
       <div class="config">
         <div>
@@ -117,11 +122,6 @@
         </div>
       </div>
       <div id="zonePlats" class="cache">
-        <div id="onglets">
-          <button id="tab-selection" class="onglet actif" onclick="montrerOnglet('selection')">🎯 Selection des prochains repas</button>
-          <button id="tab-menus" class="onglet" onclick="montrerOnglet('menus')">📋 Menus selectionnés <span id="badgeMenus" class="cache"></span></button>
-        </div>
-        <div id="panneauSelection">
           <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette.</p>
           <div class="recherche" style="margin:.6rem 0"><input type="text" id="recherche" placeholder="🔎 Rechercher (nom, description, ingrédient)…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">🆕 Nouvelles recettes</button></div>
           <div class="barre"><div id="progression" style="width:0%"></div></div>
@@ -133,8 +133,9 @@
             <p><b>Étape 3 :</b> Sélection complète ! Triez la liste de courses ci-dessous (cochez ce que vous avez déjà), puis validez le panier : vos plats rejoindront l'onglet « Menus selectionnés ».</p>
             <div id="courses"></div>
           </div>
-        </div>
-        <div id="panneauMenus" class="cache">
+      </div>
+      </div>
+      <div id="panneauMenus" class="cache">
           <p id="menusVides" style="font-size:.9rem;color:#555">Aucun plat sélectionné pour l'instant. Validez le panier dans l'onglet « Selection des prochains repas » : vos plats s'afficheront ici avec leur recette complète, jusqu'à ce que vous les ayez cuisinés.</p>
           <div id="menusPlats"></div>
         </div>
@@ -145,7 +146,7 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v2.3';
+const VERSION = 'v2.4';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -277,7 +278,7 @@ function cartesPlat(p, estValide, pers, detailOuvert, realise) {
   if (estValide) {
     html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
     html += realise
-      ? '<button class="refuser" onclick="recetteRealisee(' + p.id + ')" title="Retire ce plat des Menus selectionnés">✅ Recette réalisée</button>'
+      ? '<button class="valider" style="width:auto" onclick="envoyerRecetteBring(' + p.id + ')" title="Envoyer les ingrédients de cette recette vers Bring!">📤 Bring!</button> <button class="refuser" onclick="recetteRealisee(' + p.id + ')" title="Retire ce plat des Menus selectionnés">✅ Recette réalisée</button>'
       : '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
   } else {
     html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
@@ -562,6 +563,9 @@ function validerPanier() {
   valides = [];
   nbTour = 0;
   propositions = [];
+  document.getElementById('courses').innerHTML = '';
+  window.__courses = []; window.__coursesFinal = null; window.__stock = {};
+  window.__panierValide = false;
   document.getElementById('finalCourses').classList.remove('cache');
   document.getElementById('resumePanier').textContent = window.__coursesFinal.length + ' article(s) à acheter.';
   afficher();
@@ -584,17 +588,45 @@ function configurerBring() {
   localStorage.setItem('bringListe', l);
   alert('Configuration Bring! enregistrée dans ce navigateur.');
 }
-async function envoyerBring() {
-  if (!window.__panierValide) { alert('Validez d\u2019abord le panier.'); return; }
-  const relais = localStorage.getItem('bringRelais');
-  if (!relais) { alert('Configurez d\u2019abord le relais Bring! avec le bouton ⚙️ (URL du Cloudflare Worker, email et mot de passe).'); return; }
-  const email = localStorage.getItem('bringEmail');
-  const pass = localStorage.getItem('bringPass');
-  if (!email || !pass) { configurerBring(); return; }
-  const articles = (window.__coursesFinal || []).map(ligne => {
+function articlesDeLignes(lignes) {
+  return lignes.map(ligne => {
     const m = ligne.match(/^([0-9.,\/]+\s*(?:g|kg|cl|ml|c\. à s\.|c\. à c\.)?)\s+(.*)$/);
     return m ? { itemId: m[2], spec: m[1].trim() } : { itemId: ligne, spec: '' };
   });
+}
+
+function formateLigne(e) {
+  if (e.fixe || !e.qty) return e.nom;
+  if (!e.unit) return affQt(e.qty) + ' ' + pluralize(normSing(e.nom), e.qty);
+  let q = e.qty;
+  let u = e.unit;
+  if (u === 'g' && q >= 1000) { q = Math.round(q / 100) / 10; u = 'kg'; }
+  else if (u === 'g' && q >= 20) q = Math.round(q / 5) * 5;
+  else if (u === 'g') q = Math.round(q * 10) / 10;
+  if (u === 'cl' && q >= 20) q = Math.round(q);
+  else if (u === 'cl') q = Math.round(q * 10) / 10;
+  return affQt(q) + ' ' + u + ' ' + e.nom;
+}
+
+function lignesRecette(plat, pers) {
+  const k = pers / 2;
+  const map = new Map();
+  plat.ing.forEach(i => {
+    const d = parseIng(i);
+    const cle = (d.unit || '') + '|' + normSing(d.nom);
+    if (!map.has(cle)) map.set(cle, { unit: d.unit, nom: d.nom, qty: 0, fixe: false });
+    const e = map.get(cle);
+    if (d.qty === null) e.fixe = true; else e.qty += d.qty * k;
+  });
+  return [...map.values()].map(formateLigne);
+}
+
+async function envoyerArticlesBring(articles) {
+  const relais = localStorage.getItem('bringRelais');
+  if (!relais) { alert('Configurez d\u2019abord le relais Bring! avec le bouton ⚙️ (URL du Cloudflare Worker, email et mot de passe).'); return false; }
+  const email = localStorage.getItem('bringEmail');
+  const pass = localStorage.getItem('bringPass');
+  if (!email || !pass) { configurerBring(); return false; }
   try {
     const r = await fetch(relais.replace(/\/$/, '') + '/bring', {
       method: 'POST',
@@ -605,10 +637,23 @@ async function envoyerBring() {
     if (!rep.ok) throw new Error(rep.error || ('erreur ' + r.status));
     localStorage.setItem('bringListe', rep.liste);
     alert('✅ ' + rep.envoyes + ' article(s) envoyés dans Bring! (liste « ' + rep.liste + ' »).');
+    return true;
   } catch (err) {
     alert('Envoi vers Bring! impossible : ' + err.message + '\nLa liste est copiée, vous pouvez la saisir manuellement.');
-    copierTexte(coursesTexte());
+    copierTexte(articles.map(a => (a.spec ? a.spec + ' ' : '') + a.itemId).join('\n'));
+    return false;
   }
+}
+
+async function envoyerRecetteBring(id) {
+  const m = menusEngages.find(v => v.plat.id === id);
+  if (!m) return;
+  await envoyerArticlesBring(articlesDeLignes(lignesRecette(m.plat, m.pers)));
+}
+
+async function envoyerBring() {
+  if (!window.__panierValide) { alert('Validez d\u2019abord le panier.'); return; }
+  await envoyerArticlesBring(articlesDeLignes(window.__coursesFinal || []));
 }
 
 function coursesTexte() { return ((window.__panierValide && window.__coursesFinal) ? window.__coursesFinal : (window.__courses || [])).join('\n'); }
