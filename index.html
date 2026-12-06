@@ -23,11 +23,13 @@
   .config input { font-size:1.1rem; width:90px; padding:.4rem .6rem; border:2px solid var(--green); border-radius:8px; text-align:center; }
   .btn { background:var(--green); color:#fff; border:none; border-radius:8px; padding:.6rem 1.3rem; font-size:1rem; cursor:pointer; font-weight:600; }
   .btn:hover { background:#1b5e20; }
-  .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; margin:.7rem 0; display:grid; grid-template-columns:76px 1fr 150px; gap:1rem; align-items:center; padding:1rem 1.2rem; box-shadow:0 2px 4px rgba(0,0,0,.04); }
+  .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; margin:.7rem 0; display:grid; grid-template-columns:76px 1fr auto; gap:1rem; align-items:center; padding:1rem 1.2rem; box-shadow:0 2px 4px rgba(0,0,0,.04); }
   .plat.valide { border-color:var(--green); background:var(--green-l); }
   .illus { width:76px; height:76px; border-radius:50%; background:linear-gradient(135deg,#fff3e0,#ffe0b2); display:flex; align-items:center; justify-content:center; font-size:2.6rem; border:2px solid #ffcc80; }
+  .titreZone { cursor:pointer; }
   .plat .titre b { font-size:1.05rem; display:block; }
   .plat .titre small { color:#666; display:block; margin-bottom:.35rem; }
+  .lienDetail { font-size:.8rem; color:var(--green); font-weight:600; }
   .plages { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; font-size:.85rem; color:#555; align-items:center; }
   .plages .item { display:flex; align-items:center; gap:.35rem; }
   .apps span { background:var(--green-l); color:var(--green); border-radius:14px; padding:.1rem .6rem; margin-right:.25rem; display:inline-block; }
@@ -37,8 +39,17 @@
   .valider { background:var(--green); color:#fff; }
   .valider:hover { background:#1b5e20; }
   .refuser { background:#ffebee; color:var(--red); }
+  .pers { display:flex; flex-wrap:nowrap; align-items:center; gap:.3rem; white-space:nowrap; }
   .pers input { width:48px; padding:.2rem; border:1px solid #bbb; border-radius:6px; text-align:center; font-size:.9rem; }
   .pers button { width:26px; height:26px; border:none; border-radius:6px; background:var(--green-l); color:var(--green); font-size:1rem; cursor:pointer; font-weight:700; }
+  .detail { grid-column:1 / -1; background:#f7faf7; border:1px solid #e0e0e0; border-radius:10px; padding:.8rem 1rem; margin-top:.6rem; }
+  .detail h4 { font-size:.9rem; color:var(--green); margin-bottom:.4rem; }
+  .ing { display:inline-block; border:1px solid #bbb; border-radius:16px; padding:.15rem .7rem; margin:.15rem; font-size:.85rem; cursor:pointer; background:#fff; user-select:none; }
+  .ing:hover { border-color:var(--red); }
+  .ing.banni { background:#ffebee; color:var(--red); text-decoration:line-through; border-color:var(--red); }
+  .nutr { margin-top:.5rem; font-size:.85rem; color:#333; background:#fff; border-left:3px solid var(--accent); padding:.4rem .7rem; border-radius:6px; }
+  .avertBan { font-size:.78rem; color:#888; margin-top:.4rem; }
+  .nePlus { background:transparent; border:1px dashed var(--red); color:var(--red); border-radius:8px; padding:.3rem .8rem; font-size:.8rem; cursor:pointer; margin-top:.5rem; }
   .barre { height:12px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:.8rem 0; }
   .barre>div { height:100%; background:var(--green); transition:width .3s; }
   textarea { width:100%; min-height:160px; font-family:inherit; border:1px solid #ccc; border-radius:8px; padding:.8rem; font-size:.9rem; }
@@ -46,7 +57,7 @@
   .cache { display:none; }
   footer { text-align:center; padding:2rem 1rem; color:#777; font-size:.85rem; }
   .tag { display:inline-block; background:var(--green-l); color:var(--green); border-radius:20px; padding:.15rem .7rem; font-size:.8rem; margin:.15rem; }
-  @media (max-width:600px) { .plat { grid-template-columns:56px 1fr; } .illus { width:56px; height:56px; font-size:2rem; } .actions { grid-column:1 / -1; flex-direction:row; } .valider,.refuser { width:auto; flex:1; } }
+  @media (max-width:600px) { .plat { grid-template-columns:56px 1fr; } .illus { width:56px; height:56px; font-size:2rem; } .actions { grid-column:1 / -1; } .valider,.refuser { width:auto; flex:1; } }
 </style>
 </head>
 <body>
@@ -87,7 +98,7 @@
         </div>
       </div>
       <div id="zonePlats" class="cache">
-        <p><b>Étape 2 :</b> Validez ou refusez chaque plat. Les plats refusés sont remplacés par de nouvelles propositions, jusqu'à sélection complète. Le nombre de personnes reste modifiable sur chaque plat validé.</p>
+        <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients et valeurs nutritives : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette.</p>
         <div class="barre"><div id="progression" style="width:0%"></div></div>
         <p id="compteur" style="font-size:.9rem;color:#555"></p>
         <div id="listePlats"></div>
@@ -114,10 +125,15 @@ function lirePers() {
   return v;
 }
 
+function estBanni(p) {
+  return PLATS_BANNIS.includes(p.id) || p.ing.some(i => ING_BANNIS.includes(cleIng(i)));
+}
+
 function demarrer() {
   let n = parseInt(document.getElementById('nbPlats').value, 10);
   if (isNaN(n) || n < 1) { alert('Indiquez un nombre de plats.'); return; }
-  if (n > CATALOGUE.length) { n = CATALOGUE.length; document.getElementById('nbPlats').value = n; alert('Le catalogue contient ' + n + ' plats, c\u2019est le maximum pour cette semaine.'); }
+  const nbDispo = CATALOGUE.filter(p => !estBanni(p)).length;
+  if (n > nbDispo) { n = nbDispo; document.getElementById('nbPlats').value = n; alert('Le catalogue contient ' + n + ' plats disponibles (hors ingrédients bannis), c\u2019est le maximum.'); }
   N = n;
   valides = []; refus = new Set();
   propositions = tirer(n);
@@ -126,7 +142,7 @@ function demarrer() {
 }
 
 function tirer(nb) {
-  const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !valides.some(v => v.plat.id === p.id) && !propositions.some(q => q.id === p.id));
+  const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !estBanni(p) && !valides.some(v => v.plat.id === p.id) && !propositions.some(q => q.id === p.id));
   const melange = dispo.sort(() => Math.random() - 0.5);
   const cats = new Set();
   const choisis = [];
@@ -139,31 +155,80 @@ function tirer(nb) {
   return choisis.slice(0, nb);
 }
 
+function detailHTML(p) {
+  const ings = p.ing.map((i, idx) => {
+    const b = ING_BANNIS.includes(cleIng(i));
+    return '<span class="ing' + (b ? ' banni' : '') + '" onclick="basculeIng(event,' + p.id + ',' + idx + ')" title="Cliquer pour bannir cet ingrédient">' + i + '</span>';
+  }).join('');
+  return '<div class="detail">' +
+    '<h4>🧺 Ingrédients (2 pers.) — cliquez sur un ingrédient pour le bannir</h4>' + ings +
+    '<div class="nutr">Valeurs nutritives par personne : 🥔 ~' + p.g + ' g glucides · 🧂 ~' + p.s.toFixed(1) + ' g sel · 🧈 ~' + p.f.toFixed(1) + ' g graisses saturées</div>' +
+    '<button class="nePlus" onclick="nePlusProposer(' + p.id + ')">🚫 Cette recette ne nous convient pas (ne plus la proposer)</button>' +
+    '<div class="avertBan">Les bannis (ingrédients et recettes) sont enregistrés dans ce navigateur et inclus dans le résumé envoyé à Vibe.</div>' +
+    '</div>';
+}
+
 function cartesPlat(p, estValide, pers) {
   let div = document.createElement('div');
   div.className = 'plat' + (estValide ? ' valide' : '');
   let total = p.p + p.c;
   let html = '<div class="illus">' + (p.emoji || '🍽️') + '</div>';
+  html += '<div class="titreZone" onclick="toggleDetail(' + p.id + ')">';
   html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b><small>' + p.desc + '</small>';
   html += '<div class="plages">';
   html += '<div class="item">⏱️ <span title="préparation">' + p.p + ' min</span> + <span title="cuisson">' + p.c + ' min</span> = <span class="total" title="temps total">' + total + ' min</span></div>';
   html += '<div class="item">🥔 ~' + p.g + ' g glucides/pers.</div>';
   html += '</div>';
   html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
-  html += '</div>';
-  // colonne actions fixe
+  html += '<div class="lienDetail">▾ Détails et ingrédients</div>';
+  html += '</div></div>';
   html += '<div class="actions">';
   if (estValide) {
-    html += '<div class="pers item">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
+    html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
     html += '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
   } else {
-    html += '<div class="pers item">👥 <button onclick="chiffrerProp(' + p.id + ',-1,this)">−</button><input type="number" min="1" max="12" value="' + (p._pers || lirePers()) + '" onchange="setPersProp(' + p.id + ',this.value)"><button onclick="chiffrerProp(' + p.id + ',1,this)">+</button> pers.</div>';
+    html += '<div class="pers">👥 <button onclick="chiffrerProp(' + p.id + ',-1,this)">−</button><input type="number" min="1" max="12" value="' + (p._pers || lirePers()) + '" onchange="setPersProp(' + p.id + ',this.value)"><button onclick="chiffrerProp(' + p.id + ',1,this)">+</button> pers.</div>';
     html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
     html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
   }
   html += '</div>';
+  html += '<div class="detail cache" id="det' + p.id + '">' + detailHTML(p).replace('<div class="detail">', '').replace(/<\/div>$/, '') + '</div>';
   div.innerHTML = html;
   return div;
+}
+
+function toggleDetail(id) {
+  const d = document.getElementById('det' + id);
+  if (d) d.classList.toggle('cache');
+}
+
+function basculeIng(ev, id, idx) {
+  ev.stopPropagation();
+  const p = CATALOGUE.find(x => x.id === id);
+  const k = cleIng(p.ing[idx]);
+  const i = ING_BANNIS.indexOf(k);
+  if (i >= 0) { ING_BANNIS.splice(i, 1); }
+  else { ING_BANNIS.push(k); }
+  sauverCle(CLE_ING, ING_BANNIS);
+  // retirer des propositions les plats contenant l'ingrédient banni
+  propositions = propositions.filter(q => !estBanni(q));
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  afficher();
+  const d = document.getElementById('det' + id);
+  if (d) d.classList.remove('cache');
+  if (i < 0) alert('« ' + p.ing[idx] + ' » banni : les plats en contenant ne seront plus proposés. Ce choix sera transmis à Vibe dans le résumé.');
+}
+
+function nePlusProposer(id) {
+  if (!PLATS_BANNIS.includes(id)) PLATS_BANNIS.push(id);
+  sauverCle(CLE_PLAT, PLATS_BANNIS);
+  propositions = propositions.filter(q => q.id !== id);
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  valides = valides.filter(v => v.plat.id !== id);
+  if (propositions.length === 0 && valides.length < N) {
+    alert('Recette retirée. Tous les autres plats du catalogue ont été vus ou bannis : Vibe en ajoutera de nouveaux.');
+  }
+  afficher();
 }
 
 function afficher() {
@@ -176,8 +241,11 @@ function afficher() {
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
   if (nb === N && N > 0) {
     document.getElementById('resume').classList.remove('cache');
-    document.getElementById('texteResume').value = 'SÉLECTION VALIDÉE — ' + nb + ' plats\n' +
-      valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, total ' + (v.plat.p + v.plat.c) + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
+    let txt = 'SÉLECTION VALIDÉE — ' + nb + ' plats\n';
+    txt += valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, total ' + (v.plat.p + v.plat.c) + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
+    if (ING_BANNIS.length) txt += '\nINGRÉDIENTS À BANNIR DES PROPOSITIONS : ' + ING_BANNIS.join(', ');
+    if (PLATS_BANNIS.length) txt += '\nRECETTES À RETIRER DU CATALOGUE (ids) : ' + PLATS_BANNIS.join(', ');
+    document.getElementById('texteResume').value = txt;
   } else {
     document.getElementById('resume').classList.add('cache');
   }
@@ -219,7 +287,6 @@ function setPers(id, val) {
   v.pers = Math.min(12, nv);
   afficher();
 }
-
 function chiffrerProp(id, delta, btn) {
   const p = propositions.find(x => x.id === id);
   p._pers = Math.min(12, Math.max(1, (p._pers || lirePers()) + delta));
