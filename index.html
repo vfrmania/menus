@@ -415,6 +415,25 @@ function parseIng(i) {
   return { qty: null, unit: '', nom: i.trim() };
 }
 
+function normSing(nom) {
+  const t = nom.trim().split(' ');
+  let p = t[0];
+  if (/[a-zà-ÿ]s$/.test(p) && p.length > 3) p = p.slice(0, -1);
+  return [p].concat(t.slice(1)).join(' ');
+}
+function pluralize(nom, q) {
+  if (q <= 1) return nom;
+  const t = nom.trim().split(' ');
+  let p = t[0];
+  if (!/[sx]$/.test(p)) p += 's';
+  return [p].concat(t.slice(1)).join(' ');
+}
+function affQt(q) {
+  if (q < 1 && (q * 2) % 1 === 0) return '1/2';
+  if (Number.isInteger(q)) return String(q);
+  return String(Math.round(q * 10) / 10);
+}
+
 function rayonDe(item) {
   const t = item.toLowerCase();
   const a = (mots) => mots.some(m => t.includes(m));
