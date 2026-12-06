@@ -79,7 +79,7 @@
           <input type="number" id="nbPlats" min="1" max="24" value="7">
         </div>
         <div>
-          <label for="nbPers">Personnes par recette</label>
+          <label for="nbPers">Personnes (défaut)</label>
           <input type="number" id="nbPers" min="1" max="12" value="2">
         </div>
         <div>
@@ -157,6 +157,7 @@ function cartesPlat(p, estValide, pers) {
     html += '<div class="pers item">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
     html += '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
   } else {
+    html += '<div class="pers item">👥 <button onclick="chiffrerProp(' + p.id + ',-1,this)">−</button><input type="number" min="1" max="12" value="' + (p._pers || lirePers()) + '" onchange="setPersProp(' + p.id + ',this.value)"><button onclick="chiffrerProp(' + p.id + ',1,this)">+</button> pers.</div>';
     html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
     html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
   }
@@ -184,7 +185,7 @@ function afficher() {
 
 function valider(id) {
   const p = propositions.find(x => x.id === id);
-  valides.push({ plat: p, pers: lirePers() });
+  valides.push({ plat: p, pers: p._pers || lirePers() });
   propositions = propositions.filter(x => x.id !== id);
   propositions = propositions.concat(tirer(N - valides.length - propositions.length));
   afficher();
@@ -217,6 +218,19 @@ function setPers(id, val) {
   if (isNaN(nv) || nv < 1) nv = 2;
   v.pers = Math.min(12, nv);
   afficher();
+}
+
+function chiffrerProp(id, delta, btn) {
+  const p = propositions.find(x => x.id === id);
+  p._pers = Math.min(12, Math.max(1, (p._pers || lirePers()) + delta));
+  const inp = btn.parentElement.querySelector('input');
+  inp.value = p._pers;
+}
+function setPersProp(id, val) {
+  const p = propositions.find(x => x.id === id);
+  let nv = parseInt(val, 10);
+  if (isNaN(nv) || nv < 1) nv = lirePers();
+  p._pers = Math.min(12, nv);
 }
 
 function copierResume() {
