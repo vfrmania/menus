@@ -252,6 +252,9 @@ function afficher() {
   cont.innerHTML = '';
   propositions.filter(correspond).forEach(p => cont.appendChild(cartesPlat(p, false)));
   valides.filter(v => correspond(v.plat)).forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
+  if (q) {
+    CATALOGUE.filter(p => correspond(p) && !estBanni(p) && !propositions.some(x => x.id === p.id) && !valides.some(v => v.plat.id === p.id)).forEach(p => cont.appendChild(cartesPlat(p, false)));
+  }
   if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ». <button class="btn" style="font-size:.85rem;padding:.4rem .9rem" onclick="demanderRecettes()">🆕 Ajouter 5 nouvelles recettes sur ce thème</button></p>';
   const nb = valides.length;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
@@ -270,7 +273,8 @@ function afficher() {
 }
 
 function valider(id) {
-  const p = propositions.find(x => x.id === id);
+  let p = propositions.find(x => x.id === id);
+  if (!p) p = CATALOGUE.find(x => x.id === id);
   valides.push({ plat: p, pers: p._pers || lirePers() });
   propositions = propositions.filter(x => x.id !== id);
   propositions = propositions.concat(tirer(N - valides.length - propositions.length));
