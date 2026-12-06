@@ -100,7 +100,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.29</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.30</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -134,7 +134,7 @@
           <input type="number" id="nbPlats" min="1" max="24" value="7">
         </div>
         <div>
-          <label for="nbPers">Personnes (défaut)</label>
+          <label for="nbPers">Personnes</label>
           <input type="number" id="nbPers" min="1" max="12" value="2">
         </div>
         <div>
@@ -194,8 +194,8 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.29';
-const NOUVEAUTES = 'v2.29 — Nouvel indicateur santé sur chaque carte de recette : le logo 💚 Équilibré est activé quand les valeurs nutritionnelles par personne respectent nos repères (glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g), sinon il passe en 🤍 À limiter avec le détail au survol. Le catalogue reste à 1050 recettes dont les 50 classiques français ajoutés en v2.28.';
+const VERSION = 'v2.30';
+const NOUVEAUTES = 'v2.30 — Améliorations du site : libellé Personnes simplifié (sans mention défaut), indicateur santé 💚/🤍 sur les cartes (v2.29), 1050 recettes dont les 50 classiques français (v2.28).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
