@@ -391,7 +391,7 @@ function afficher() {
   accF.classList.toggle('cache', FAVORIS.length === 0);
   if (FAVORIS.length) {
     let f = '<div class="detail" style="margin:.6rem 0"><b>⭐ Favoris</b> (proposés plus fréquemment) — cliquez sur un plat pour le retirer, ➕ pour l envoyer directement dans « Menus selectionnés » :<br>';
-    FAVORIS.forEach(id => { const pp = CATALOGUE.find(x => x.id === id); if (pp) { const deja = menusEngages.some(v => v.plat.id === id); f += '<span class="ing" title="Retirer des favoris" onclick="toggleFavori(' + id + ')">' + pp.nom + '</span>' + (deja ? '<button class="btn" style="font-size:.72rem;padding:.1rem .4rem;margin:0 .15rem .25rem 0" title="Déjà dans les Menus selectionnés" disabled>✅</button>' : '<button class="btn" style="font-size:.72rem;padding:.1rem .4rem;margin:0 .15rem .25rem 0" title="Ajouter directement aux Menus selectionnés (' + lirePers() + ' pers.)" onclick="ajouterAuxMenus(' + id + ')">➕</button>'); } });
+    FAVORIS.forEach(id => { const pp = CATALOGUE.find(x => x.id === id); if (pp) { const deja = menusEngages.some(v => v.plat.id === id); f += '<span class="ing" title="Retirer des favoris" onclick="toggleFavori(' + id + ')">' + pp.nom + ' ' + (deja ? '<button class="btn" style="font-size:.72rem;padding:0 .35rem;margin-left:.15rem" title="Déjà dans les Menus selectionnés" onclick="event.stopPropagation()" disabled>✅</button>' : '<button class="btn" style="font-size:.72rem;padding:0 .35rem;margin-left:.15rem" title="Ajouter directement aux Menus selectionnés (' + lirePers() + ' pers.)" onclick="event.stopPropagation();ajouterAuxMenus(' + id + ')">➕</button>') + '</span>'; } });
     f += '</div>';
     zf.innerHTML = f;
   } else { zf.innerHTML = ''; }
