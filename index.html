@@ -23,27 +23,30 @@
   .config input { font-size:1.1rem; width:90px; padding:.4rem .6rem; border:2px solid var(--green); border-radius:8px; text-align:center; }
   .btn { background:var(--green); color:#fff; border:none; border-radius:8px; padding:.6rem 1.3rem; font-size:1rem; cursor:pointer; font-weight:600; }
   .btn:hover { background:#1b5e20; }
-  .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; padding:1rem 1.2rem; margin:.7rem 0; display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; box-shadow:0 2px 4px rgba(0,0,0,.04); }
-  .plat .titre { flex:1 1 280px; }
-  .plat .titre b { font-size:1.05rem; }
-  .plat .titre small { color:#666; display:block; }
-  .meta { font-size:.85rem; color:#555; }
-  .meta span { background:var(--green-l); color:var(--green); border-radius:14px; padding:.1rem .6rem; margin-right:.3rem; white-space:nowrap; display:inline-block; }
-  .pers { display:flex; align-items:center; gap:.3rem; }
-  .pers input { width:56px; padding:.25rem; border:1px solid #bbb; border-radius:6px; text-align:center; font-size:.9rem; }
-  .pers button { width:28px; height:28px; border:none; border-radius:6px; background:var(--green-l); color:var(--green); font-size:1.1rem; cursor:pointer; font-weight:700; }
-  .valider, .refuser { border:none; border-radius:8px; padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer; font-weight:600; }
+  .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; margin:.7rem 0; display:grid; grid-template-columns:76px 1fr 150px; gap:1rem; align-items:center; padding:1rem 1.2rem; box-shadow:0 2px 4px rgba(0,0,0,.04); }
+  .plat.valide { border-color:var(--green); background:var(--green-l); }
+  .illus { width:76px; height:76px; border-radius:50%; background:linear-gradient(135deg,#fff3e0,#ffe0b2); display:flex; align-items:center; justify-content:center; font-size:2.6rem; border:2px solid #ffcc80; }
+  .plat .titre b { font-size:1.05rem; display:block; }
+  .plat .titre small { color:#666; display:block; margin-bottom:.35rem; }
+  .plages { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; font-size:.85rem; color:#555; align-items:center; }
+  .plages .item { display:flex; align-items:center; gap:.35rem; }
+  .apps span { background:var(--green-l); color:var(--green); border-radius:14px; padding:.1rem .6rem; margin-right:.25rem; display:inline-block; }
+  .total { font-weight:700; color:var(--green); }
+  .actions { display:flex; flex-direction:column; gap:.5rem; justify-self:end; }
+  .valider, .refuser { border:none; border-radius:8px; padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer; font-weight:600; width:130px; }
   .valider { background:var(--green); color:#fff; }
   .valider:hover { background:#1b5e20; }
   .refuser { background:#ffebee; color:var(--red); }
+  .pers input { width:48px; padding:.2rem; border:1px solid #bbb; border-radius:6px; text-align:center; font-size:.9rem; }
+  .pers button { width:26px; height:26px; border:none; border-radius:6px; background:var(--green-l); color:var(--green); font-size:1rem; cursor:pointer; font-weight:700; }
   .barre { height:12px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:.8rem 0; }
   .barre>div { height:100%; background:var(--green); transition:width .3s; }
-  .note { background:#fff8e1; border-left:4px solid var(--accent); padding:.8rem 1rem; border-radius:6px; font-size:.9rem; margin:1rem 0; }
   textarea { width:100%; min-height:160px; font-family:inherit; border:1px solid #ccc; border-radius:8px; padding:.8rem; font-size:.9rem; }
   button.copier { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:.6rem 1.2rem; margin-top:.5rem; cursor:pointer; font-weight:600; }
   .cache { display:none; }
   footer { text-align:center; padding:2rem 1rem; color:#777; font-size:.85rem; }
   .tag { display:inline-block; background:var(--green-l); color:var(--green); border-radius:20px; padding:.15rem .7rem; font-size:.8rem; margin:.15rem; }
+  @media (max-width:600px) { .plat { grid-template-columns:56px 1fr; } .illus { width:56px; height:56px; font-size:2rem; } .actions { grid-column:1 / -1; flex-direction:row; } .valider,.refuser { width:auto; flex:1; } }
 </style>
 </head>
 <body>
@@ -102,7 +105,7 @@
 <script>
 let N = 0;
 let propositions = [];
-let valides = [];        // { plat, pers }
+let valides = [];
 let refus = new Set();
 
 function lirePers() {
@@ -136,49 +139,44 @@ function tirer(nb) {
   return choisis.slice(0, nb);
 }
 
+function cartesPlat(p, estValide, pers) {
+  let div = document.createElement('div');
+  div.className = 'plat' + (estValide ? ' valide' : '');
+  let total = p.p + p.c;
+  let html = '<div class="illus">' + (p.emoji || '🍽️') + '</div>';
+  html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b><small>' + p.desc + '</small>';
+  html += '<div class="plages">';
+  html += '<div class="item">⏱️ <span title="préparation">' + p.p + ' min</span> + <span title="cuisson">' + p.c + ' min</span> = <span class="total" title="temps total">' + total + ' min</span></div>';
+  html += '<div class="item">🥔 ~' + p.g + ' g glucides/pers.</div>';
+  html += '</div>';
+  html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
+  html += '</div>';
+  // colonne actions fixe
+  html += '<div class="actions">';
+  if (estValide) {
+    html += '<div class="pers item">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
+    html += '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
+  } else {
+    html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
+    html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
+  }
+  html += '</div>';
+  div.innerHTML = html;
+  return div;
+}
+
 function afficher() {
   const cont = document.getElementById('listePlats');
   cont.innerHTML = '';
-  propositions.forEach(p => {
-    const div = document.createElement('div');
-    div.className = 'plat';
-    div.innerHTML = '<div class="titre"><b>' + p.nom + '</b><small>' + p.desc + '</small></div>' +
-      '<div class="meta">🍳 <span>' + p.app.join('</span><span>') + '</span></div>' +
-      '<div class="meta">⏱️ ' + p.p + ' min prep · ' + p.c + ' min cuisson</div>' +
-      '<div class="meta">🥔 ~' + p.g + ' g glucides/pers.</div>' +
-      '<div class="valider" style="display:none"></div>';
-    const actions = document.createElement('div');
-    actions.style.display = 'flex';
-    actions.style.gap = '.5rem';
-    actions.innerHTML = '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>' +
-      '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
-    div.appendChild(actions);
-    cont.appendChild(div);
-  });
-  // Plats validés (avec personnes modifiables)
-  valides.forEach(v => {
-    const div = document.createElement('div');
-    div.className = 'plat valide';
-    div.innerHTML = '<div class="titre"><b>✓ ' + v.plat.nom + '</b><small>' + v.plat.desc + '</small></div>' +
-      '<div class="meta pers">👥 <button onclick="chiffrer(' + v.plat.id + ',-1)">−</button>' +
-      '<input type="number" min="1" max="12" value="' + v.pers + '" onchange="setPers(' + v.plat.id + ',this.value)">' +
-      '<button onclick="chiffrer(' + v.plat.id + ',1)">+</button> pers.</div>' +
-      '<div class="meta">⏱️ ' + v.plat.p + ' min prep · ' + v.plat.c + ' min cuisson</div>' +
-      '<div class="meta">🥔 ~' + v.plat.g + ' g glucides/pers.</div>';
-    const annuler = document.createElement('button');
-    annuler.className = 'refuser';
-    annuler.textContent = 'Annuler';
-    annuler.onclick = () => annulerValidation(v.plat.id);
-    div.appendChild(annuler);
-    cont.appendChild(div);
-  });
+  propositions.forEach(p => cont.appendChild(cartesPlat(p, false)));
+  valides.forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
   const nb = valides.length;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
   if (nb === N && N > 0) {
     document.getElementById('resume').classList.remove('cache');
     document.getElementById('texteResume').value = 'SÉLECTION VALIDÉE — ' + nb + ' plats\n' +
-      valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
+      valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, total ' + (v.plat.p + v.plat.c) + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
   } else {
     document.getElementById('resume').classList.add('cache');
   }
@@ -210,14 +208,15 @@ function refuserPlat(id) {
 
 function chiffrer(id, delta) {
   const v = valides.find(x => x.plat.id === id);
-  const nv = Math.min(12, Math.max(1, v.pers + delta));
-  v.pers = nv; afficher();
+  v.pers = Math.min(12, Math.max(1, v.pers + delta));
+  afficher();
 }
 function setPers(id, val) {
   const v = valides.find(x => x.plat.id === id);
   let nv = parseInt(val, 10);
   if (isNaN(nv) || nv < 1) nv = 2;
-  v.pers = Math.min(12, nv); afficher();
+  v.pers = Math.min(12, nv);
+  afficher();
 }
 
 function copierResume() {
