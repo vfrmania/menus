@@ -187,7 +187,6 @@ function cartesPlat(p, estValide, pers) {
     html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
     html += '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
   } else {
-    html += '<div class="pers">👥 <button onclick="chiffrerProp(' + p.id + ',-1,this)">−</button><input type="number" min="1" max="12" value="' + (p._pers || lirePers()) + '" onchange="setPersProp(' + p.id + ',this.value)"><button onclick="chiffrerProp(' + p.id + ',1,this)">+</button> pers.</div>';
     html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
     html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
   }
