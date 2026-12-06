@@ -81,7 +81,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.2</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.3</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -129,14 +129,14 @@
           <details id="accFavoris" class="cache"><summary>⭐ Favoris (<span id="nbFavoris">0</span>) — cliquez pour dérouler</summary><div id="zoneFavoris"></div></details>
           <details id="accBannis" class="cache"><summary>🚫 Éléments bannis (<span id="nbBannis">0</span>) — cliquez pour dérouler</summary><div id="zoneBannis"></div></details>
           <div id="listePlats"></div>
-        </div>
-        <div id="panneauMenus" class="cache">
-          <p id="menusVides" style="font-size:.9rem;color:#555">Aucun plat sélectionné pour l'instant. Validez vos plats dans l'onglet « Selection des prochains repas » : ils s'afficheront ici avec leur recette complète.</p>
-          <div id="menusPlats"></div>
           <div id="resume" class="cache">
-            <p><b>Étape 3 :</b> Sélection complète ! Vos recettes sont ci-dessus et votre liste de courses est générée ci-dessous, automatiquement.</p>
+            <p><b>Étape 3 :</b> Sélection complète ! Triez la liste de courses ci-dessous (cochez ce que vous avez déjà), puis validez le panier : vos plats rejoindront l'onglet « Menus selectionnés ».</p>
             <div id="courses"></div>
           </div>
+        </div>
+        <div id="panneauMenus" class="cache">
+          <p id="menusVides" style="font-size:.9rem;color:#555">Aucun plat sélectionné pour l'instant. Validez le panier dans l'onglet « Selection des prochains repas » : vos plats s'afficheront ici avec leur recette complète, jusqu'à ce que vous les ayez cuisinés.</p>
+          <div id="menusPlats"></div>
         </div>
       </div>
     </div>
@@ -145,7 +145,7 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v2.2';
+const VERSION = 'v2.3';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -215,7 +215,6 @@ function estBanni(p) {
 }
 
 function demarrer() {
-  window.__basculeFaite = false;
   montrerOnglet('selection');
   let n = parseInt(document.getElementById('nbPlats').value, 10);
   if (isNaN(n) || n < 1) { alert('Indiquez un nombre de plats.'); return; }
@@ -544,10 +543,6 @@ function genererCourses() {
   bm.classList.toggle('cache', menusEngages.length === 0);
   bm.textContent = menusEngages.length;
   menusEngages.forEach(v => mp.appendChild(cartesPlat(v.plat, true, v.pers, true, true)));
-  if (nbTour >= N && N > 0 && window.__basculeFaite !== true) {
-    window.__basculeFaite = true;
-    montrerOnglet('menus');
-  }
 }
 
 function toggleStock(idx) {
@@ -570,6 +565,7 @@ function validerPanier() {
   document.getElementById('finalCourses').classList.remove('cache');
   document.getElementById('resumePanier').textContent = window.__coursesFinal.length + ' article(s) à acheter.';
   afficher();
+  montrerOnglet('menus');
 }
 
 const BRING_TOKEN = 'COJFr2QMcnW9tjnCCdO2iWf9bv6ulWPlGckg4/zwpNscIBoBGXFpFce/OWsR+7oFqkswFX1cyqXqDBjcy5t3SCD0qLCM1dTZKCFEFGDOCTYPEl0GTLWmtbBBX9O8ksWLw==';
