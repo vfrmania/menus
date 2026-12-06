@@ -88,8 +88,6 @@
   <section>
     <h2>🍽️ Sélection de la semaine (mode JOW)</h2>
     <div class="card">
-      <p><b>🔎 Recherche</b> (nom, description, ingrédient) :</p>
-      <div class="recherche"><input type="text" id="recherche" placeholder="Ex : poisson, curry, brocoli…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">🆕 Nouvelles recettes</button></div>
       <p><b>Étape 1 :</b> Configurez votre semaine, puis lancez les propositions.</p>
       <div class="config">
         <div>
@@ -106,6 +104,7 @@
       </div>
       <div id="zonePlats" class="cache">
         <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. La liste de courses est générée automatiquement à la fin de la sélection.</p>
+        <div class="recherche" style="margin:.6rem 0"><input type="text" id="recherche" placeholder="🔎 Rechercher (nom, description, ingrédient)…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">🆕 Nouvelles recettes</button></div>
         <div class="barre"><div id="progression" style="width:0%"></div></div>
         <p id="compteur" style="font-size:.9rem;color:#555"></p>
         <div id="zoneBannis"></div>
