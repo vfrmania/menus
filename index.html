@@ -77,7 +77,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.7</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.8</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -132,7 +132,7 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v1.7';
+const VERSION = 'v1.8';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -485,7 +485,7 @@ function genererCourses() {
   });
   out += '<p id="etatStock" style="font-size:.9rem;color:#555">Cochez les articles que vous avez déjà : ils seront retirés du panier.</p>';
   out += '<button class="btn" onclick="validerPanier()">✓ Valider le panier</button>';
-  out += '<div id="finalCourses" class="cache"><p><b>✅ Panier validé !</b> <span id="resumePanier"></span></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button></div>';
+  out += '<div id="finalCourses" class="cache"><p><b>✅ Panier validé !</b> <span id="resumePanier"></span></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button> <button class="btn" style="font-size:.9rem" onclick="envoyerBring()">📤 Envoyer vers Bring!</button> <button class="copier" onclick="configurerBring()" title="Changer le compte Bring!">⚙️</button></div>';
   cont.innerHTML = out;
   document.getElementById('resumeTexte').innerHTML = '<h4>📖 Vos recettes de la semaine</h4>' +
     valides.map(v => '<p style="margin:.4rem 0"><b>' + v.plat.nom + '</b> — ' + v.pers + ' pers. · 🔪 ' + v.plat.p + ' min + 🔥 ' + v.plat.c + ' min : déroulez la carte ci-dessus pour la recette complète.</p>').join('');
@@ -505,6 +505,64 @@ function validerPanier() {
   window.__coursesFinal = window.__courses.filter((l, idx) => !window.__stock[idx]);
   document.getElementById('finalCourses').classList.remove('cache');
   document.getElementById('resumePanier').textContent = window.__coursesFinal.length + ' article(s) à acheter.';
+}
+
+const BRING_TOKEN = 'COJFr2QMcnW9tjnCCdO2iWf9bv6ulWPlGckg4/zwpNscIBoBGXFpFce/OWsR+7oFqkswFX1cyqXqDBjcy5t3SCD0qLCM1dTZKCFEFGDOCTYPEl0GTLWmtbBBX9O8ksWLw==';
+function configurerBring() {
+  const e = prompt('Email du compte Bring! :', localStorage.getItem('bringEmail') || '');
+  if (e === null) return;
+  const p = prompt('Mot de passe du compte Bring! (stocké uniquement dans ce navigateur) :', '');
+  if (p === null) return;
+  localStorage.setItem('bringEmail', e);
+  localStorage.setItem('bringPass', p);
+  localStorage.removeItem('bringListe');
+  alert('Compte Bring! enregistré dans ce navigateur.');
+}
+async function envoyerBring() {
+  if (!window.__panierValide) { alert('Validez d\u2019abord le panier.'); return; }
+  let email = localStorage.getItem('bringEmail');
+  let pass = localStorage.getItem('bringPass');
+  if (!email || !pass) { configurerBring(); email = localStorage.getItem('bringEmail'); pass = localStorage.getItem('bringPass'); }
+  if (!email || !pass) return;
+  const articles = window.__coursesFinal || [];
+  try {
+    const rAuth = await fetch('https://api.getbring.com/bring/v1/bringauth', {
+      method: 'PUT',
+      headers: { 'Authorization': 'Basic ' + btoa(email + ':' + pass), 'X-BRING-API-TOKEN': BRING_TOKEN, 'Content-Type': 'application/json; charset=utf-8' }
+    });
+    if (!rAuth.ok) throw new Error('Connexion refusée (' + rAuth.status + ') : vérifiez votre email et mot de passe Bring! (bouton ⚙️).');
+    const auth = await rAuth.json();
+    const rLists = await fetch('https://api.getbring.com/bring/v1/bringusers/' + auth.uuid + '/lists', {
+      headers: { 'Authorization': 'Bearer ' + auth.accessUuid, 'X-BRING-Auth-Token': auth.publicUuid, 'X-BRING-API-TOKEN': BRING_TOKEN }
+    });
+    if (!rLists.ok) throw new Error('Listes introuvables (' + rLists.status + ').');
+    const lists = (await rLists.json()).lists;
+    let liste = lists.find(l => l.name === localStorage.getItem('bringListe'));
+    if (!liste) {
+      const choix = prompt('Vos listes Bring! : ' + lists.map(l => l.name).join(', ') + '\nNom de la liste à utiliser :', lists[0].name);
+      if (choix === null) return;
+      liste = lists.find(l => l.name.toLowerCase() === choix.toLowerCase().trim());
+      if (!liste) throw new Error('Liste « ' + choix + ' » introuvable.');
+      localStorage.setItem('bringListe', liste.name);
+    }
+    let envoyes = 0;
+    for (const ligne of articles) {
+      const m = ligne.match(/^([0-9.,\/]+\s*(?:g|kg|cl|ml|c\. à s\.|c\. à c\.)?)\s+(.*)$/);
+      const itemId = m ? m[2] : ligne;
+      const spec = m ? m[1].trim() : '';
+      const rPut = await fetch('https://api.getbring.com/bring/v1/bringlist/' + liste.listUuid + '/entries', {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + auth.accessUuid, 'X-BRING-Auth-Token': auth.publicUuid, 'X-BRING-API-TOKEN': BRING_TOKEN, 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ itemId: itemId, spec: spec, purchase: true, status: 'tobuy' })
+      });
+      if (rPut.ok) envoyes++;
+    }
+    if (envoyes === 0) throw new Error('Aucun article envoyé.');
+    alert('✅ ' + envoyes + ' article(s) envoyés dans Bring! (liste « ' + liste.name + ' »).');
+  } catch (err) {
+    alert('Envoi vers Bring! impossible : ' + err.message + '\nLa liste est copiée, vous pouvez la saisir manuellement.');
+    copierTexte(coursesTexte());
+  }
 }
 
 function coursesTexte() { return ((window.__panierValide && window.__coursesFinal) ? window.__coursesFinal : (window.__courses || [])).join('\n'); }
