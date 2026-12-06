@@ -89,7 +89,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.9</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.10</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -182,7 +182,7 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.9';
+const VERSION = 'v2.10';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -628,7 +628,7 @@ function sauverReglages() {
   localStorage.setItem('bringListe', document.getElementById('regListe').value.trim());
   fermerReglages();
   alert('Paramètres enregistrés.');
-  sauverSync();
+  chargementSync(true);
 }
 function configurerBring() { ouvrirReglages(); }
 function articlesDeLignes(lignes) {
@@ -702,17 +702,21 @@ async function envoyerBring() {
 async function sauverSync() {
   const code = localStorage.getItem('syncCode');
   const relais = localStorage.getItem('bringRelais');
-  if (!code || !relais) return;
+  if (!code || !relais) return false;
   try {
+    const data = {
+      favoris: FAVORIS, ingBannis: ING_BANNIS, platsBannis: PLATS_BANNIS,
+      menus: menusEngages.map(v => v.plat.id + ':' + v.pers),
+      maj: Date.now()
+    };
     await fetch(relais.replace(/\/$/, '') + '/sync/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code, data: {
-        favoris: FAVORIS, ingBannis: ING_BANNIS, platsBannis: PLATS_BANNIS,
-        menus: menusEngages.map(v => v.plat.id + ':' + v.pers)
-      } })
+      body: JSON.stringify({ code: code, data: data })
     });
-  } catch (e) { void e; }
+    localStorage.setItem('majSync', String(data.maj));
+    return true;
+  } catch (e) { return false; }
 }
 
 function appliquerSync(d) {
@@ -724,7 +728,7 @@ function appliquerSync(d) {
 
 function configurerSync() { ouvrirReglages(); }
 
-async function chargementSync() {
+async function chargementSync(verbeux) {
   const code = localStorage.getItem('syncCode');
   const relais = localStorage.getItem('bringRelais');
   if (!code || !relais) return;
@@ -735,9 +739,24 @@ async function chargementSync() {
       body: JSON.stringify({ code: code })
     });
     const rep = await r.json();
-    if (rep.ok && rep.data) { appliquerSync(rep.data); afficher(); }
-    else { sauverSync(); }
-  } catch (e) { void e; }
+    if (!rep.ok) {
+      if (verbeux) alert('Synchronisation impossible : ' + (rep.error || ('erreur ' + r.status)));
+      return;
+    }
+    const majServeur = rep.data ? (rep.data.maj || 0) : 0;
+    const majLocal = Number(localStorage.getItem('majSync') || 0);
+    if (rep.data && majServeur > majLocal) {
+      appliquerSync(rep.data);
+      localStorage.setItem('majSync', String(majServeur));
+      afficher();
+      if (verbeux) alert('☁️ Données récupérées : vos menus, favoris et bannissements sont à jour.');
+    } else {
+      await sauverSync();
+      if (verbeux) alert('☁️ Vos données locales (les plus récentes) ont été envoyées dans le cloud.');
+    }
+  } catch (e) {
+    if (verbeux) alert('Synchronisation impossible : ' + (e.message || e) + ' — vérifiez l URL du relais dans les réglages.');
+  }
 }
 
 function coursesTexte() { return ((window.__panierValide && window.__coursesFinal) ? window.__coursesFinal : (window.__courses || [])).join('\n'); }
