@@ -386,13 +386,26 @@ function imprimerCourses() {
   w.document.close(); w.print();
 }
 
+function r_ingredient(r, mots) { return r.ing.some(i => { const il = i.toLowerCase(); return mots.some(m => il.includes(m)); }); }
+
 function demanderRecettes() {
   const q = (document.getElementById('recherche').value || '').trim().toLowerCase();
   const deja = CATALOGUE.map(c => c.id);
   let cand = RESERVE.filter(r => !deja.includes(r.id) && !estBanni(r));
   if (q) {
-    const f = cand.filter(r => r.nom.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.ing.some(i => i.toLowerCase().includes(q)) || r.cat.toLowerCase().includes(q));
-    if (f.length) cand = f;
+    // chaque mot de la recherche doit être présent (nom, description, ingrédients, catégorie),
+    // le singulier/pluriel est toléré
+    const mots = q.split(/\s+/).map(m => m.replace(/s$/, ''));
+    const contient = (t) => { const tl = t.toLowerCase(); return mots.every(m => tl.includes(m)); };
+    const f = cand.filter(r => contient(r.nom) || contient(r.desc) || r.ing.some(i => contient(i)) || contient(r.cat));
+    if (f.length) {
+      // priorité aux recettes contenant l'ingrédient recherché
+      cand = f.sort((a, b) => {
+        const aI = r_ingredient(a, mots) ? 0 : 1;
+        const bI = r_ingredient(b, mots) ? 0 : 1;
+        return aI - bI;
+      });
+    }
   }
   const choisis = cand.slice(0, 5);
   if (!choisis.length) { alert('Aucune nouvelle recette disponible pour cette recherche pour le moment.'); return; }
