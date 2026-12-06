@@ -50,6 +50,10 @@
   .ing.banni { background:#ffebee; color:var(--red); text-decoration:line-through; border-color:var(--red); }
   .nutr { margin-top:.5rem; font-size:.85rem; color:#333; background:#fff; border-left:3px solid var(--accent); padding:.4rem .7rem; border-radius:6px; }
   .avertBan { font-size:.78rem; color:#888; margin-top:.4rem; }
+  .etapes li { margin:.25rem 0; font-size:.88rem; }
+  .listeCourses { columns:2; margin:.6rem 0; padding-left:1.4rem; font-size:.92rem; }
+  @media (max-width:600px) { .listeCourses { columns:1; } }
+  #resume h4 { margin:.8rem 0 .4rem; color:var(--green); }
   .nePlus { background:transparent; border:1px dashed var(--red); color:var(--red); border-radius:8px; padding:.3rem .8rem; font-size:.8rem; cursor:pointer; margin-top:.5rem; }
   .barre { height:12px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:.8rem 0; }
   .barre>div { height:100%; background:var(--green); transition:width .3s; }
@@ -101,15 +105,15 @@
         </div>
       </div>
       <div id="zonePlats" class="cache">
-        <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients et valeurs nutritives : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette.</p>
+        <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. La liste de courses est générée automatiquement à la fin de la sélection.</p>
         <div class="barre"><div id="progression" style="width:0%"></div></div>
         <p id="compteur" style="font-size:.9rem;color:#555"></p>
         <div id="zoneBannis"></div>
         <div id="listePlats"></div>
         <div id="resume" class="cache">
-          <p><b>Étape 3 :</b> Sélection complète ! Copiez ce résumé et envoyez-le dans la conversation Vibe pour que les recettes détaillées soient publiées et la liste Bring! mise à jour.</p>
-          <textarea id="texteResume" readonly></textarea>
-          <button class="copier" onclick="copierResume()">📋 Copier le résumé</button>
+          <p><b>Étape 3 :</b> Sélection complète ! Vos recettes et votre liste de courses sont générées ci-dessous, automatiquement.</p>
+          <div id="courses"></div>
+          <div id="resumeTexte"></div>
         </div>
       </div>
     </div>
@@ -167,8 +171,9 @@ function detailHTML(p) {
   return '<div class="detail">' +
     '<h4>🧺 Ingrédients (2 pers.) — cliquez sur un ingrédient pour le bannir</h4>' + ings +
     '<div class="nutr">Valeurs nutritives par personne : 🥔 ~' + p.g + ' g glucides · 🧂 ~' + p.s.toFixed(1) + ' g sel · 🧈 ~' + p.f.toFixed(1) + ' g graisses saturées</div>' +
+    '<h4 style="margin-top:.6rem">👨‍🍳 Recette</h4><ol class="etapes">' + p.etapes.map(e => '<li>' + e + '</li>').join('') + '</ol>' +
     '<button class="nePlus" onclick="nePlusProposer(' + p.id + ')">🚫 Cette recette ne nous convient pas (ne plus la proposer)</button>' +
-    '<div class="avertBan">Les bannis (ingrédients et recettes) sont enregistrés dans ce navigateur et inclus dans le résumé envoyé à Vibe.</div>' +
+    '<div class="avertBan">Les bannis (ingrédients et recettes) sont enregistrés dans ce navigateur et ne sont plus proposés.</div>' +
     '</div>';
 }
 
@@ -248,12 +253,13 @@ function afficher() {
   cont.innerHTML = '';
   propositions.filter(correspond).forEach(p => cont.appendChild(cartesPlat(p, false)));
   valides.filter(v => correspond(v.plat)).forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
-  if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ». <button class="btn" style="font-size:.85rem;padding:.4rem .9rem" onclick="demanderRecettes()">🆕 Demander à Vibe 5 nouvelles recettes sur ce thème</button></p>';
+  if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ». <button class="btn" style="font-size:.85rem;padding:.4rem .9rem" onclick="demanderRecettes()">🆕 Ajouter 5 nouvelles recettes sur ce thème</button></p>';
   const nb = valides.length;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
   if (nb === N && N > 0) {
     document.getElementById('resume').classList.remove('cache');
+    genererCourses();
     let txt = 'SÉLECTION VALIDÉE — ' + nb + ' plats\n';
     txt += valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, total ' + (v.plat.p + v.plat.c) + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
     if (ING_BANNIS.length) txt += '\nINGRÉDIENTS À BANNIR DES PROPOSITIONS : ' + ING_BANNIS.join(', ');
@@ -328,12 +334,72 @@ function reintegrerPlat(id) {
   afficher();
 }
 
+function parseIng(i) {
+  const m = i.match(/^\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s*(g|kg|cl|ml|c\. à s\.|c\. à c\.)?\s*(.*)$/);
+  if (!m) return { qty: null, unit: '', nom: i.trim() };
+  let q = m[1].replace(',', '.');
+  if (q.includes('/')) { const t = q.split('/'); q = parseFloat(t[0]) / parseFloat(t[1]); }
+  return { qty: parseFloat(q), unit: m[2] || '', nom: (m[3] || '').trim() || i.trim() };
+}
+function genererCourses() {
+  const map = new Map();
+  valides.forEach(v => {
+    const k = v.pers / 2;
+    v.plat.ing.forEach(i => {
+      const d = parseIng(i);
+      const cle = (d.unit || '') + '|' + d.nom;
+      if (!map.has(cle)) map.set(cle, { unit: d.unit, nom: d.nom, qty: 0, fixe: false });
+      const e = map.get(cle);
+      if (d.qty === null) e.fixe = true; else e.qty += d.qty * k;
+    });
+  });
+  const lignes = [...map.values()].sort((a, b) => a.nom.localeCompare(b.nom)).map(e => {
+    if (e.fixe || !e.qty) return e.nom;
+    let q = e.qty;
+    let u = e.unit;
+    if (u === 'g' && q >= 1000) { q = Math.round(q / 100) / 10; u = 'kg'; }
+    if (u === 'g') q = Math.round(q / 5) * 5;
+    if (u === 'cl') q = Math.round(q);
+    return q + (u ? ' ' + u : '') + ' ' + e.nom;
+  });
+  const cont = document.getElementById('courses');
+  cont.innerHTML = '<h4>🛒 Liste de courses (quantités pour le nombre de personnes choisi)</h4>' +
+    '<ul class="listeCourses">' + lignes.map(l => '<li><input type="checkbox"> ' + l + '</li>').join('') + '</ul>' +
+    '<button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> ' +
+    '<button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button>';
+  document.getElementById('resumeTexte').innerHTML = '<h4>📖 Vos recettes de la semaine</h4>' +
+    valides.map(v => '<p style="margin:.4rem 0"><b>' + v.plat.nom + '</b> — ' + v.pers + ' pers. · 🔪 ' + v.plat.p + ' min + 🔥 ' + v.plat.c + ' min : déroulez la carte ci-dessus pour la recette complète.</p>').join('');
+  window.__courses = lignes;
+}
+function coursesTexte() { return (window.__courses || []).join('\n'); }
+function copierTexte(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+  alert('Copié !');
+}
+function imprimerCourses() {
+  const w = window.open('', '_blank');
+  w.document.write('<h1>Liste de courses</h1><ul>' + coursesTexte().split('\n').map(l => '<li>' + l + '</li>').join('') + '</ul>');
+  w.document.close(); w.print();
+}
+
 function demanderRecettes() {
-  const q = (document.getElementById('recherche').value || '').trim();
-  document.getElementById('resume').classList.remove('cache');
-  document.getElementById('texteResume').value = 'DEMANDE DE NOUVELLES RECETTES\n' + (q ? 'Recherche : « ' + q + ' »\n' : '') + 'Merci d\u2019ajouter 5 nouvelles recettes correspondantes au catalogue du site, en respectant les principes (IG bas, préparation ≤ 20 min, nos appareils).';
-  alert('Demande générée : copiez-la et collez-la dans la conversation Vibe.');
-  document.getElementById('resume').scrollIntoView({behavior:'smooth'});
+  const q = (document.getElementById('recherche').value || '').trim().toLowerCase();
+  const deja = CATALOGUE.map(c => c.id);
+  let cand = RESERVE.filter(r => !deja.includes(r.id) && !estBanni(r));
+  if (q) {
+    const f = cand.filter(r => r.nom.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.ing.some(i => i.toLowerCase().includes(q)) || r.cat.toLowerCase().includes(q));
+    if (f.length) cand = f;
+  }
+  const choisis = cand.sort(() => Math.random() - 0.5).slice(0, 5);
+  if (!choisis.length) { alert('Aucune nouvelle recette disponible pour cette recherche pour le moment.'); return; }
+  choisis.forEach(r => CATALOGUE.push(r));
+  const extras = chargerCle(CLE_EXTRA).concat(choisis.map(r => r.id));
+  sauverCle(CLE_EXTRA, extras);
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  afficher();
+  alert(choisis.length + ' nouvelle(s) recette(s) ajoutée(s) au catalogue :\n' + choisis.map(r => '• ' + r.nom).join('\n') + '\nElles apparaissent dans les propositions.');
 }
 
 function copierResume() {
