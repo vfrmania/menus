@@ -22,6 +22,7 @@
   .config label { font-weight:600; display:block; font-size:.9rem; margin-bottom:.3rem; }
   .config input { font-size:1.1rem; width:90px; padding:.4rem .6rem; border:2px solid var(--green); border-radius:8px; text-align:center; }
   .btn { background:var(--green); color:#fff; border:none; border-radius:8px; padding:.6rem 1.3rem; font-size:1rem; cursor:pointer; font-weight:600; }
+  .recherche input { width:100%; max-width:340px; font-size:1rem; padding:.5rem .8rem; border:2px solid var(--green); border-radius:8px; }
   .btn:hover { background:#1b5e20; }
   .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; margin:.7rem 0; display:grid; grid-template-columns:76px 1fr auto; gap:1rem; align-items:center; padding:1rem 1.2rem; box-shadow:0 2px 4px rgba(0,0,0,.04); }
   .plat.valide { border-color:var(--green); background:var(--green-l); }
@@ -83,6 +84,8 @@
   <section>
     <h2>🍽️ Sélection de la semaine (mode JOW)</h2>
     <div class="card">
+      <p><b>🔎 Recherche</b> (nom, description, ingrédient) :</p>
+      <div class="recherche"><input type="text" id="recherche" placeholder="Ex : poisson, curry, brocoli…" oninput="afficher()"></div>
       <p><b>Étape 1 :</b> Configurez votre semaine, puis lancez les propositions.</p>
       <div class="config">
         <div>
@@ -239,10 +242,13 @@ function afficher() {
     b += '</div>';
     zb.innerHTML = b;
   } else { zb.innerHTML = ''; }
+  const q = (document.getElementById('recherche').value || '').trim().toLowerCase();
+  const correspond = p => !q || p.nom.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.app.some(a => a.toLowerCase().includes(q)) || p.ing.some(i => i.toLowerCase().includes(q));
   const cont = document.getElementById('listePlats');
   cont.innerHTML = '';
-  propositions.forEach(p => cont.appendChild(cartesPlat(p, false)));
-  valides.forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
+  propositions.filter(correspond).forEach(p => cont.appendChild(cartesPlat(p, false)));
+  valides.filter(v => correspond(v.plat)).forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
+  if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ».</p>';
   const nb = valides.length;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
