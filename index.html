@@ -57,6 +57,7 @@
   .listeCourses { columns:1; margin:.4rem 0; padding-left:1.4rem; font-size:.92rem; }
   .rayon { border:1px solid #e0e0e0; border-radius:10px; padding:.7rem 1rem; margin:.5rem 0; background:#fff; }
   .star { border:none; background:#fff8e1; border-radius:8px; padding:.25rem .6rem; font-size:1.1rem; cursor:pointer; }
+  .rayon label { cursor:pointer; }
   details { margin:.5rem 0; border:1px solid #e0e0e0; border-radius:10px; background:#fff; padding:.5rem .9rem; }
   details summary { cursor:pointer; font-weight:600; color:var(--green); font-size:.92rem; }
   .star.actif { background:#ffe082; }
@@ -76,7 +77,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.6</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.7</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -131,7 +132,7 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v1.6';
+const VERSION = 'v1.7';
 const NOUVEAUTES = 'v1.6 — Correction du comptage dans la liste de courses : les quantités sont additionnées même entre singulier et pluriel (gousse/gousses d\'ail, courgette/courgettes…).';
 function voirNouveautes() {
   alert(NOUVEAUTES);
@@ -469,45 +470,44 @@ function genererCourses() {
     return affQt(q) + ' ' + u + ' ' + e.nom;
   });
   window.__courses = lignes;
-  // regroupement par rayon
+  window.__stock = {};
+  window.__panierValide = false;
   const rayons = {};
-  lignes.forEach(l => { const r = rayonDe(l); (rayons[r] = rayons[r] || []).push(l); });
+  lignes.forEach((l, idx) => { const r = rayonDe(l); (rayons[r] = rayons[r] || []).push([idx, l]); });
   window.__rayons = rayons;
-  window.__rayonsValides = {};
   const ordre = ['🐟 Poissonnerie','🍖 Boucherie & volaille','🥦 Fruits & légumes','🧀 Crèmerie & œufs','🫘 Épicerie'];
   const cont = document.getElementById('courses');
-  let out = '<h4>🛒 Proposition de liste de courses par rayon — validez chaque rayon</h4>';
+  let out = '<h4>🛒 Panier proposé par rayon — cochez ce que vous avez déjà à la maison</h4>';
   ordre.filter(r => rayons[r]).forEach(r => {
-    out += '<div class="rayon" id="rayon-' + Object.keys(rayons).indexOf(r) + '"><b>' + r + '</b><ul class="listeCourses">';
-    out += rayons[r].map(l => '<li><input type="checkbox"> ' + l + '</li>').join('');
-    out += '</ul><button class="valider" style="width:auto" onclick="validerRayon(\'' + r + '\')">✓ Rayon validé</button></div>';
+    out += '<div class="rayon"><b>' + r + '</b><ul class="listeCourses">';
+    out += rayons[r].map(p2 => '<li id="li-' + p2[0] + '"><label><input type="checkbox" onchange="toggleStock(' + p2[0] + ')"> ' + p2[1] + '</label></li>').join('');
+    out += '</ul></div>';
   });
-  out += '<p id="etatRayons" style="font-size:.9rem;color:#555"></p>';
-  out += '<div id="finalCourses" class="cache"><p><b>✅ Liste de courses validée !</b></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button></div>';
+  out += '<p id="etatStock" style="font-size:.9rem;color:#555">Cochez les articles que vous avez déjà : ils seront retirés du panier.</p>';
+  out += '<button class="btn" onclick="validerPanier()">✓ Valider le panier</button>';
+  out += '<div id="finalCourses" class="cache"><p><b>✅ Panier validé !</b> <span id="resumePanier"></span></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button></div>';
   cont.innerHTML = out;
-  majEtatRayons();
   document.getElementById('resumeTexte').innerHTML = '<h4>📖 Vos recettes de la semaine</h4>' +
     valides.map(v => '<p style="margin:.4rem 0"><b>' + v.plat.nom + '</b> — ' + v.pers + ' pers. · 🔪 ' + v.plat.p + ' min + 🔥 ' + v.plat.c + ' min : déroulez la carte ci-dessus pour la recette complète.</p>').join('');
 }
 
-function validerRayon(r) {
-  window.__rayonsValides[r] = true;
-  majEtatRayons();
+function toggleStock(idx) {
+  window.__stock[idx] = !window.__stock[idx];
+  const li = document.getElementById('li-' + idx);
+  if (li) li.style.textDecoration = window.__stock[idx] ? 'line-through' : '';
+  const nb = Object.keys(window.__stock).filter(k => window.__stock[k]).length;
+  const p = document.getElementById('etatStock');
+  if (p) p.textContent = nb + ' article(s) déjà en stock sur ' + window.__courses.length + ' — ils seront retirés du panier.';
 }
 
-function majEtatRayons() {
-  const rayons = window.__rayons || {};
-  const validees = window.__rayonsValides || {};
-  const noms = Object.keys(rayons);
-  const nbV = noms.filter(r => validees[r]).length;
-  const p = document.getElementById('etatRayons');
-  if (p) p.textContent = nbV + ' rayon(s) validé(s) sur ' + noms.length;
-  if (nbV === noms.length && noms.length > 0) {
-    document.getElementById('finalCourses').classList.remove('cache');
-  }
+function validerPanier() {
+  window.__panierValide = true;
+  window.__coursesFinal = window.__courses.filter((l, idx) => !window.__stock[idx]);
+  document.getElementById('finalCourses').classList.remove('cache');
+  document.getElementById('resumePanier').textContent = window.__coursesFinal.length + ' article(s) à acheter.';
 }
 
-function coursesTexte() { return (window.__courses || []).join('\n'); }
+function coursesTexte() { return ((window.__panierValide && window.__coursesFinal) ? window.__coursesFinal : (window.__courses || [])).join('\n'); }
 function copierTexte(t) {
   const ta = document.createElement('textarea');
   ta.value = t; document.body.appendChild(ta); ta.select();
