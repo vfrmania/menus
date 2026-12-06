@@ -278,7 +278,7 @@ function basculeIng(ev, id, idx) {
   afficher();
   const d = document.getElementById('det' + id);
   if (d) d.classList.remove('cache');
-  if (i < 0) alert('« ' + p.ing[idx] + ' » banni : les plats en contenant ne seront plus proposés. Ce choix sera transmis à Vibe dans le résumé.');
+  if (i < 0) alert('« ' + p.ing[idx] + ' » banni : les plats en contenant ne seront plus proposés. Il ne sera plus proposé (modifiable dans la section « Éléments bannis »).');
 }
 
 function nePlusProposer(id) {
