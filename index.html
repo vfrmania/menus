@@ -51,7 +51,9 @@
   .nutr { margin-top:.5rem; font-size:.85rem; color:#333; background:#fff; border-left:3px solid var(--accent); padding:.4rem .7rem; border-radius:6px; }
   .avertBan { font-size:.78rem; color:#888; margin-top:.4rem; }
   .etapes li { margin:.25rem 0; font-size:.88rem; }
-  .listeCourses { columns:2; margin:.6rem 0; padding-left:1.4rem; font-size:.92rem; }
+  .listeCourses { columns:1; margin:.4rem 0; padding-left:1.4rem; font-size:.92rem; }
+  .rayon { border:1px solid #e0e0e0; border-radius:10px; padding:.7rem 1rem; margin:.5rem 0; background:#fff; }
+  .rayon .valider { width:auto; }
   @media (max-width:600px) { .listeCourses { columns:1; } }
   #resume h4 { margin:.8rem 0 .4rem; color:var(--green); }
   .nePlus { background:transparent; border:1px dashed var(--red); color:var(--red); border-radius:8px; padding:.3rem .8rem; font-size:.8rem; cursor:pointer; margin-top:.5rem; }
@@ -343,6 +345,16 @@ function parseIng(i) {
   if (q.includes('/')) { const t = q.split('/'); q = parseFloat(t[0]) / parseFloat(t[1]); }
   return { qty: parseFloat(q), unit: m[2] || '', nom: (m[3] || '').trim() || i.trim() };
 }
+function rayonDe(item) {
+  const t = item.toLowerCase();
+  const a = (mots) => mots.some(m => t.includes(m));
+  if (a(['cabillaud','colin','saumon','truite','dorade','merlu','lotte','maquereau','sardine','crevette','moule','calamar','poisson'])) return '🐟 Poissonnerie';
+  if (a(['poulet','dinde','pintade','bœuf','boeuf','porc','veau','agneau','filet mignon','steak','côtelette','escalope','haché','rôti','émincé','cuisses','viande'])) return '🍖 Boucherie & volaille';
+  if (a(['crème','lait','feta','chèvre','emmental','beurre','œuf','tofu','tempeh','seitan'])) return '🧀 Crèmerie & œufs';
+  if (a(['riz','pâtes','quinoa','boulgour','konjac','lentille','pois chiche','haricot','flageolet','pois cassé','chapelure','coco','soja','nuoc','moutarde','curcuma','cumin','curry','paprika','provence','sésame','concassée','pain'])) return '🫘 Épicerie';
+  return '🥦 Fruits & légumes';
+}
+
 function genererCourses() {
   const map = new Map();
   valides.forEach(v => {
@@ -364,15 +376,45 @@ function genererCourses() {
     if (u === 'cl') q = Math.round(q);
     return q + (u ? ' ' + u : '') + ' ' + e.nom;
   });
+  window.__courses = lignes;
+  // regroupement par rayon
+  const rayons = {};
+  lignes.forEach(l => { const r = rayonDe(l); (rayons[r] = rayons[r] || []).push(l); });
+  window.__rayons = rayons;
+  window.__rayonsValides = {};
+  const ordre = ['🐟 Poissonnerie','🍖 Boucherie & volaille','🥦 Fruits & légumes','🧀 Crèmerie & œufs','🫘 Épicerie'];
   const cont = document.getElementById('courses');
-  cont.innerHTML = '<h4>🛒 Liste de courses (quantités pour le nombre de personnes choisi)</h4>' +
-    '<ul class="listeCourses">' + lignes.map(l => '<li><input type="checkbox"> ' + l + '</li>').join('') + '</ul>' +
-    '<button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> ' +
-    '<button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button>';
+  let out = '<h4>🛒 Proposition de liste de courses par rayon — validez chaque rayon</h4>';
+  ordre.filter(r => rayons[r]).forEach(r => {
+    out += '<div class="rayon" id="rayon-' + Object.keys(rayons).indexOf(r) + '"><b>' + r + '</b><ul class="listeCourses">';
+    out += rayons[r].map(l => '<li><input type="checkbox"> ' + l + '</li>').join('');
+    out += '</ul><button class="valider" style="width:auto" onclick="validerRayon(\'' + r + '\')">✓ Rayon validé</button></div>';
+  });
+  out += '<p id="etatRayons" style="font-size:.9rem;color:#555"></p>';
+  out += '<div id="finalCourses" class="cache"><p><b>✅ Liste de courses validée !</b></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button></div>';
+  cont.innerHTML = out;
+  majEtatRayons();
   document.getElementById('resumeTexte').innerHTML = '<h4>📖 Vos recettes de la semaine</h4>' +
     valides.map(v => '<p style="margin:.4rem 0"><b>' + v.plat.nom + '</b> — ' + v.pers + ' pers. · 🔪 ' + v.plat.p + ' min + 🔥 ' + v.plat.c + ' min : déroulez la carte ci-dessus pour la recette complète.</p>').join('');
-  window.__courses = lignes;
 }
+
+function validerRayon(r) {
+  window.__rayonsValides[r] = true;
+  majEtatRayons();
+}
+
+function majEtatRayons() {
+  const rayons = window.__rayons || {};
+  const validees = window.__rayonsValides || {};
+  const noms = Object.keys(rayons);
+  const nbV = noms.filter(r => validees[r]).length;
+  const p = document.getElementById('etatRayons');
+  if (p) p.textContent = nbV + ' rayon(s) validé(s) sur ' + noms.length;
+  if (nbV === noms.length && noms.length > 0) {
+    document.getElementById('finalCourses').classList.remove('cache');
+  }
+}
+
 function coursesTexte() { return (window.__courses || []).join('\n'); }
 function copierTexte(t) {
   const ta = document.createElement('textarea');
