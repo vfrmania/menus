@@ -100,7 +100,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.31</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.32</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -142,7 +142,7 @@
         </div>
       </div>
       <div id="zonePlats" class="cache">
-          <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. <span title="Logo santé sur chaque carte">💚 <b>Équilibré</b></span> = valeurs par personne dans nos repères (glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g) ; 🤍 <b>À limiter</b> = au moins un repère dépassé (détail au survol).</p>
+          <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. <span title="Logo santé sur chaque carte">💚 <b>Équilibré</b></span> = valeurs par personne conformes aux repères OMS rapportés au repas et resserrés (sel ≤ 1 g soit OMS < 5 g/jour, graisses saturées ≤ 4 g soit OMS ≤ 10 % de l'apport énergétique, glucides ≤ 50 g pour l'index glycémique bas) ; 🤍 <b>À limiter</b> = au moins un repère dépassé (détail au survol).</p>
           <div class="recherche" style="margin:.6rem 0"><input type="text" id="recherche" placeholder="🔎 Rechercher (nom, description, ingrédient) — plusieurs mots possibles, accents ignorés…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">🆕 Nouvelles recettes</button></div>
           <div id="filtresCat" style="margin:.2rem 0 .4rem"><button class="chipCat" data-cat="" onclick="filtrerCat('')">Tous</button> <button class="chipCat" data-cat="Poisson" onclick="filtrerCat('Poisson')">🐟 Poisson</button> <button class="chipCat" data-cat="Volaille" onclick="filtrerCat('Volaille')">🍗 Volaille</button> <button class="chipCat" data-cat="Viande" onclick="filtrerCat('Viande')">🥩 Viande</button> <button class="chipCat" data-cat="Œufs" onclick="filtrerCat('Œufs')">🥚 Œufs</button> <button class="chipCat" data-cat="Légumineuses" onclick="filtrerCat('Légumineuses')">🫘 Légumineuses</button> <button class="chipCat" data-cat="Soupe" onclick="filtrerCat('Soupe')">🍲 Soupe</button> <button class="chipCat" data-cat="Végétarien" onclick="filtrerCat('Végétarien')">🥗 Végétarien</button> <button class="chipCat" data-cat="🌍 Monde" onclick="filtrerCat('🌍 Monde')">🌍 Monde</button> <button class="chipCat" data-cat="Classiques français" onclick="filtrerCat('Classiques français')">🇫🇷 Classiques</button> <button class="chipCat" data-cat="Nord-Picardie-Belgique" onclick="filtrerCat('Nord-Picardie-Belgique')">🍻 Nord</button> <select id="filtreApp" onchange="filtrerApp(this.value)" title="Filtrer par appareil de cuisson" style="border:1px solid var(--green);background:#fff;color:var(--green);border-radius:16px;padding:.2rem .7rem;margin-left:.3rem;font-size:.85rem;cursor:pointer"><option value="">🍳 Tous les appareils</option></select></div>
           <div class="barre"><div id="progression" style="width:0%"></div></div>
@@ -194,8 +194,8 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.31';
-const NOUVEAUTES = 'v2.31 — Recherche multi-mots (tous les termes doivent être présents, opérateur ET) et nouveau filtre par appareil de cuisson (menu déroulant à côté des catégories).';
+const VERSION = 'v2.32';
+const NOUVEAUTES = 'v2.32 — Indicateur santé désormais basé sur les recommandations OMS rapportées au repas et resserrées : 💚 Équilibré si sel ≤ 1 g (OMS < 5 g/jour), graisses saturées ≤ 4 g (OMS ≤ 10 % de l apport énergétique) et glucides ≤ 50 g (index glycémique bas), sinon 🤍 À limiter avec le détail au survol.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -239,16 +239,18 @@ function saisonHTML(p) {
 }
 
 // Indicateur santé : logo 💚 activé quand les valeurs nutritionnelles par personne
-// respectent nos repères : glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g.
+// respectent les repères issus des recommandations OMS, rapportées au repas et
+// resserrés : sel ≤ 1 g (OMS < 5 g/j), graisses saturées ≤ 4 g (OMS ≤ 10 % de
+// l'apport énergétique), glucides ≤ 50 g (index glycémique bas).
 function santeHTML(p) {
   const depasse = [];
   if (p.g > 50) depasse.push('glucides : ' + p.g + ' g (repère ≤ 50 g)');
-  if (p.s > 1) depasse.push('sel : ' + p.s.toFixed(1) + ' g (repère ≤ 1 g)');
-  if (p.f > 4) depasse.push('graisses saturées : ' + p.f.toFixed(1) + ' g (repère ≤ 4 g)');
+  if (p.s > 1) depasse.push('sel : ' + p.s.toFixed(1) + ' g (repère ≤ 1 g, OMS < 5 g/jour)');
+  if (p.f > 4) depasse.push('graisses saturées : ' + p.f.toFixed(1) + ' g (repère ≤ 4 g, OMS ≤ 10 % de l apport énergétique)');
   if (!depasse.length) {
-    return '<div class="item sante-ok" title="Valeurs nutritionnelles par personne dans nos repères : glucides ≤ 50 g, sel ≤ 1 g, graisses saturées ≤ 4 g">💚 <b>Équilibré</b></div>';
+    return '<div class="item sante-ok" title="Valeurs par personne conformes aux repères OMS rapportés au repas et resserrés : sel ≤ 1 g (OMS < 5 g/jour), graisses saturées ≤ 4 g (OMS ≤ 10 % de l apport énergétique), glucides ≤ 50 g (index glycémique bas)">💚 <b>Équilibré</b></div>';
   }
-  return '<div class="item sante-ko" title="Hors repères nutritionnels par personne : ' + depasse.join(' · ') + '">🤍 <b>À limiter</b></div>';
+  return '<div class="item sante-ko" title="Hors repères OMS par repas (resserrés) : ' + depasse.join(' · ') + '">🤍 <b>À limiter</b></div>';
 }
 
 let N = 0;
