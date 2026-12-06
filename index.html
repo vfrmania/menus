@@ -395,14 +395,21 @@ function demanderRecettes() {
     const f = cand.filter(r => r.nom.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.ing.some(i => i.toLowerCase().includes(q)) || r.cat.toLowerCase().includes(q));
     if (f.length) cand = f;
   }
-  const choisis = cand.sort(() => Math.random() - 0.5).slice(0, 5);
+  const choisis = cand.slice(0, 5);
   if (!choisis.length) { alert('Aucune nouvelle recette disponible pour cette recherche pour le moment.'); return; }
   choisis.forEach(r => CATALOGUE.push(r));
   const extras = chargerCle(CLE_EXTRA).concat(choisis.map(r => r.id));
   sauverCle(CLE_EXTRA, extras);
-  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  if (N > 0) {
+    // les nouvelles recettes sont placées en tête des propositions,
+    // en remplaçant au besoin des propositions non validées
+    const place = N - valides.length;
+    propositions = choisis.concat(propositions.filter(p => !choisis.some(c => c.id === p.id)));
+    propositions = propositions.slice(0, Math.max(place, choisis.length));
+  }
   afficher();
-  alert(choisis.length + ' nouvelle(s) recette(s) ajoutée(s) au catalogue :\n' + choisis.map(r => '• ' + r.nom).join('\n') + '\nElles apparaissent dans les propositions.');
+  alert(choisis.length + ' nouvelle(s) recette(s) ajoutée(s) au catalogue :\n' + choisis.map(r => '• ' + r.nom).join('\n') + (N > 0 ? '\nElles sont affichées en tête des propositions.' : '\nLancez les propositions pour les voir.'));
+  document.getElementById('zonePlats').classList.remove('cache');
 }
 
 
