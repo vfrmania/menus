@@ -407,29 +407,12 @@ function reintegrerPlat(id) {
 }
 
 function parseIng(i) {
-  const m = i.match(/^\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s*(g|kg|cl|ml|c\. à s\.|c\. à c\.)?\s*(.*)$/);
-  if (!m) return { qty: null, unit: '', nom: i.trim() };
-  let q = m[1].replace(',', '.');
-  if (q.includes('/')) { const t = q.split('/'); q = parseFloat(t[0]) / parseFloat(t[1]); }
-  return { qty: parseFloat(q), unit: m[2] || '', nom: (m[3] || '').trim() || i.trim() };
-}
-function normSing(nom) {
-  const t = nom.trim().split(' ');
-  let p = t[0];
-  if (/[a-zà-ÿ]s$/.test(p) && p.length > 3) p = p.slice(0, -1);
-  return [p].concat(t.slice(1)).join(' ');
-}
-function pluralize(nom, q) {
-  if (q <= 1) return nom;
-  const t = nom.trim().split(' ');
-  let p = t[0];
-  if (!/[sx]$/.test(p)) p += 's';
-  return [p].concat(t.slice(1)).join(' ');
-}
-function affQt(q) {
-  if (q < 1 && (q * 2) % 1 === 0) return '1/2';
-  if (Number.isInteger(q)) return String(q);
-  return String(Math.round(q * 10) / 10);
+  const avecUnite = i.match(/^\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s+(g|kg|cl|ml|c\. à s\.|c\. à c\.)\s+(.+)$/);
+  const conv = (t) => { let q = t.replace(',', '.'); if (q.includes('/')) { const p = q.split('/'); q = parseFloat(p[0]) / parseFloat(p[1]); } return parseFloat(q); };
+  if (avecUnite) return { qty: conv(avecUnite[1]), unit: avecUnite[2], nom: avecUnite[3].trim() };
+  const sansUnite = i.match(/^\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s+(.+)$/);
+  if (sansUnite) return { qty: conv(sansUnite[1]), unit: '', nom: sansUnite[2].trim() || i.trim() };
+  return { qty: null, unit: '', nom: i.trim() };
 }
 
 function rayonDe(item) {
@@ -460,8 +443,10 @@ function genererCourses() {
     let q = e.qty;
     let u = e.unit;
     if (u === 'g' && q >= 1000) { q = Math.round(q / 100) / 10; u = 'kg'; }
-    if (u === 'g') q = Math.round(q / 5) * 5;
-    if (u === 'cl') q = Math.round(q);
+    else if (u === 'g' && q >= 20) q = Math.round(q / 5) * 5;
+    else if (u === 'g') q = Math.round(q * 10) / 10;
+    if (u === 'cl' && q >= 20) q = Math.round(q);
+    else if (u === 'cl') q = Math.round(q * 10) / 10;
     return affQt(q) + ' ' + u + ' ' + e.nom;
   });
   window.__courses = lignes;
