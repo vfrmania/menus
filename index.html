@@ -85,7 +85,7 @@
     <h2>🍽️ Sélection de la semaine (mode JOW)</h2>
     <div class="card">
       <p><b>🔎 Recherche</b> (nom, description, ingrédient) :</p>
-      <div class="recherche"><input type="text" id="recherche" placeholder="Ex : poisson, curry, brocoli…" oninput="afficher()"></div>
+      <div class="recherche"><input type="text" id="recherche" placeholder="Ex : poisson, curry, brocoli…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">🆕 Nouvelles recettes</button></div>
       <p><b>Étape 1 :</b> Configurez votre semaine, puis lancez les propositions.</p>
       <div class="config">
         <div>
@@ -248,7 +248,7 @@ function afficher() {
   cont.innerHTML = '';
   propositions.filter(correspond).forEach(p => cont.appendChild(cartesPlat(p, false)));
   valides.filter(v => correspond(v.plat)).forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
-  if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ».</p>';
+  if (q && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond à « ' + q + ' ». <button class="btn" style="font-size:.85rem;padding:.4rem .9rem" onclick="demanderRecettes()">🆕 Demander à Vibe 5 nouvelles recettes sur ce thème</button></p>';
   const nb = valides.length;
   document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
@@ -326,6 +326,14 @@ function reintegrerPlat(id) {
   sauverCle(CLE_PLAT, PLATS_BANNIS);
   propositions = propositions.concat(tirer(N - valides.length - propositions.length));
   afficher();
+}
+
+function demanderRecettes() {
+  const q = (document.getElementById('recherche').value || '').trim();
+  document.getElementById('resume').classList.remove('cache');
+  document.getElementById('texteResume').value = 'DEMANDE DE NOUVELLES RECETTES\n' + (q ? 'Recherche : « ' + q + ' »\n' : '') + 'Merci d\u2019ajouter 5 nouvelles recettes correspondantes au catalogue du site, en respectant les principes (IG bas, préparation ≤ 20 min, nos appareils).';
+  alert('Demande générée : copiez-la et collez-la dans la conversation Vibe.');
+  document.getElementById('resume').scrollIntoView({behavior:'smooth'});
 }
 
 function copierResume() {
