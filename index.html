@@ -56,6 +56,8 @@
   .etapes li { margin:.25rem 0; font-size:.88rem; }
   .listeCourses { columns:1; margin:.4rem 0; padding-left:1.4rem; font-size:.92rem; }
   .rayon { border:1px solid #e0e0e0; border-radius:10px; padding:.7rem 1rem; margin:.5rem 0; background:#fff; }
+  .star { border:none; background:#fff8e1; border-radius:8px; padding:.25rem .6rem; font-size:1.1rem; cursor:pointer; }
+  .star.actif { background:#ffe082; }
   .rayon .valider { width:auto; }
   @media (max-width:600px) { .listeCourses { columns:1; } }
   #resume h4 { margin:.8rem 0 .4rem; color:var(--green); }
@@ -72,7 +74,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.1</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v1.2</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -113,6 +115,7 @@
         <div class="barre"><div id="progression" style="width:0%"></div></div>
         <p id="compteur" style="font-size:.9rem;color:#555"></p>
         <div id="zoneBannis"></div>
+        <div id="zoneFavoris"></div>
         <div id="listePlats"></div>
         <div id="resume" class="cache">
           <p><b>Étape 3 :</b> Sélection complète ! Vos recettes et votre liste de courses sont générées ci-dessous, automatiquement.</p>
@@ -126,8 +129,8 @@
 </main>
 <script src="plats.js"></script>
 <script>
-const VERSION = 'v1.1';
-const NOUVEAUTES = 'v1.1 — Étape 3 : liste de courses proposée par rayon (poissonnerie, boucherie, fruits & légumes, crèmerie, épicerie) avec validation rayon par rayon avant finalisation.';
+const VERSION = 'v1.2';
+const NOUVEAUTES = 'v1.2 — Étape 2 : mettez des recettes en favoris (⭐) : elles seront proposées plus fréquemment.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -166,7 +169,9 @@ function demarrer() {
 
 function tirer(nb) {
   const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !estBanni(p) && !valides.some(v => v.plat.id === p.id) && !propositions.some(q => q.id === p.id));
-  const melange = dispo.sort(() => Math.random() - 0.5);
+  const tickets = [];
+  dispo.forEach(p => { const w = FAVORIS.includes(p.id) ? 3 : 1; for (let i = 0; i < w; i++) tickets.push(p); });
+  const melange = tickets.sort(() => Math.random() - 0.5);
   const cats = new Set();
   const choisis = [];
   for (const p of melange) {
@@ -205,6 +210,7 @@ function cartesPlat(p, estValide, pers) {
   html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
   html += '</div></div>';
   html += '<div class="actions">';
+  html += '<button class="star' + (FAVORIS.includes(p.id) ? ' actif' : '') + '" onclick="toggleFavori(' + p.id + ')" title="' + (FAVORIS.includes(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris : proposé plus fréquemment') + '">' + (FAVORIS.includes(p.id) ? '⭐' : '☆') + '</button>';
   if (estValide) {
     html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
     html += '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
@@ -253,6 +259,13 @@ function nePlusProposer(id) {
 }
 
 function afficher() {
+  const zf = document.getElementById('zoneFavoris');
+  if (FAVORIS.length) {
+    let f = '<div class="detail" style="margin:.6rem 0"><b>⭐ Favoris</b> (proposés plus fréquemment) — cliquez pour retirer :<br>';
+    FAVORIS.forEach(id => { const pp = CATALOGUE.find(x => x.id === id); if (pp) f += '<span class="ing" title="Retirer des favoris" onclick="toggleFavori(' + id + ')">' + pp.nom + '</span>'; });
+    f += '</div>';
+    zf.innerHTML = f;
+  } else { zf.innerHTML = ''; }
   const zb = document.getElementById('zoneBannis');
   if (ING_BANNIS.length || PLATS_BANNIS.length) {
     let b = '<div class="detail" style="margin:.6rem 0"><b>🚫 Éléments bannis</b> — cliquez pour réintégrer :<br>';
