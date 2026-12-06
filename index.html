@@ -556,18 +556,22 @@ function toggleStock(idx) {
 }
 
 function validerPanier() {
-  window.__panierValide = true;
-  window.__coursesFinal = window.__courses.filter((l, idx) => !window.__stock[idx]);
+  const final = (window.__courses || []).filter((l, idx) => !window.__stock[idx]);
+  const nbFinal = final.length;
+  window.__coursesFinal = final;
   valides.forEach(v => menusEngages.push(v));
   sauverMenus();
   valides = [];
   nbTour = 0;
   propositions = [];
-  document.getElementById('courses').innerHTML = '';
-  window.__courses = []; window.__coursesFinal = null; window.__stock = {};
-  window.__panierValide = false;
   document.getElementById('finalCourses').classList.remove('cache');
-  document.getElementById('resumePanier').textContent = window.__coursesFinal.length + ' article(s) à acheter.';
+  document.getElementById('resumePanier').textContent = nbFinal + ' article(s) à acheter.';
+  // panier effacé : les plats sont maintenant dans « Menus selectionnés »
+  document.getElementById('courses').innerHTML = '';
+  window.__courses = [];
+  window.__coursesFinal = null;
+  window.__stock = {};
+  window.__panierValide = false;
   afficher();
   montrerOnglet('menus');
 }
