@@ -98,7 +98,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.20</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.21</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -192,8 +192,8 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.20';
-const NOUVEAUTES = 'v2.20 — Pastilles de filtre par catégorie (Poisson, Volaille, Viande, Œufs, Légumineuses, Soupe, Végétarien) au-dessus de la liste pour retrouver les recettes en un clic, et la recherche ignore désormais les accents et les majuscules (ex. « puree » trouve « purée », « boeuf » trouve « bœuf », « vegetarien » liste les plats végétariens).';
+const VERSION = 'v2.21';
+const NOUVEAUTES = 'v2.21 — Le mode de cuisson 🎛️ de vos appareils s affiche désormais dans le déroulé de la recette, juste après les valeurs nutritives, pour des cartes plus compactes.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -320,6 +320,7 @@ function detailHTML(p) {
   return '<div class="detail">' +
     '<h4>🧺 Ingrédients (2 pers.) — cliquez sur un ingrédient pour le bannir</h4>' + ings +
     '<div class="nutr">Valeurs nutritives par personne : 🥔 ~' + p.g + ' g glucides · 🧂 ~' + p.s.toFixed(1) + ' g sel · 🧈 ~' + p.f.toFixed(1) + ' g graisses saturées</div>' +
+    (p.mode ? '<div class="item" style="margin-top:.4rem" title="Mode de cuisson de vos appareils">🎛️ ' + p.mode + '</div>' : '') +
     '<h4 style="margin-top:.6rem">👨‍🍳 Recette</h4><ol class="etapes">' + p.etapes.map(e => '<li>' + e + '</li>').join('') + '</ol>' +
     '<button class="nePlus" onclick="nePlusProposer(' + p.id + ')">🚫 Cette recette ne nous convient pas (ne plus la proposer)</button>' +
     '<div class="avertBan">Les bannis (ingrédients et recettes) sont enregistrés dans ce navigateur et ne sont plus proposés.</div>' +
@@ -336,7 +337,6 @@ function cartesPlat(p, estValide, pers, detailOuvert, realise) {
   html += '<div class="plages">';
   html += '<div class="item"><span title="préparation">🔪 ' + p.p + ' min</span> <span title="cuisson">🔥 ' + p.c + ' min</span> <span class="total" title="temps total">⏱️ ' + total + ' min</span></div>';
   html += saisonHTML(p);
-  if (p.mode) html += '<div class="item" title="Mode de cuisson de vos appareils">🎛️ ' + p.mode + '</div>';
   html += '</div>';
   html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
   html += '</div></div>';
