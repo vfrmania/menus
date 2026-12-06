@@ -264,7 +264,7 @@ function afficher() {
     txt += valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, total ' + (v.plat.p + v.plat.c) + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
     if (ING_BANNIS.length) txt += '\nINGRÉDIENTS À BANNIR DES PROPOSITIONS : ' + ING_BANNIS.join(', ');
     if (PLATS_BANNIS.length) txt += '\nRECETTES À RETIRER DU CATALOGUE (ids) : ' + PLATS_BANNIS.join(', ');
-    document.getElementById('texteResume').value = txt;
+    void txt;
   } else {
     document.getElementById('resume').classList.add('cache');
   }
@@ -402,11 +402,7 @@ function demanderRecettes() {
   alert(choisis.length + ' nouvelle(s) recette(s) ajoutée(s) au catalogue :\n' + choisis.map(r => '• ' + r.nom).join('\n') + '\nElles apparaissent dans les propositions.');
 }
 
-function copierResume() {
-  const t = document.getElementById('texteResume');
-  t.select(); document.execCommand('copy');
-  alert('Résumé copié ! Collez-le dans la conversation Vibe.');
-}
+
 </script>
 </body>
 </html>
