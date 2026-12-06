@@ -337,3 +337,18 @@ const RESERVE = [
 {"id":399,"nom":"Dinde hachée mijoté à l'ail et au persil, endives braisées","emoji":"🦃","app":["Cookeo","Plaques induction"],"p":15,"c":14,"g":7,"s":0.5,"f":1.5,"cat":"Volaille","desc":"Dinde hachée mijoté à l'ail et au persil, servi avec endives braisées.","ing":["400 g dinde hachée 5%","2 gousses d'ail","persil","3 endives"],"etapes":["Pendant la préparation : braiser les endives émincées 15 min à couvert.","Dinde hachée : dorer 3 min au Cookeo puis lancer la cuisson rapide 14 min.","Ajouter persil et ail en fin de cuisson.","Servir dinde hachée avec endives braisées, assaisonner sans excès de sel."],"mode":"Cookeo : Dorer · Plaques induction : feu vif"},
 {"id":400,"nom":"Haricots rouges mijoté à l'ail et au persil, légumes vapeur","emoji":"🥣","app":["Cookeo","Four combiné vapeur"],"p":15,"c":14,"g":10,"s":0.5,"f":0.5,"cat":"Légumineuses","desc":"Haricots rouges mijoté à l'ail et au persil, servi avec légumes vapeur.","ing":["400 g haricots rouges égouttés","2 gousses d'ail","persil","300 g légumes de saison"],"etapes":["Pendant la préparation : cuire les légumes de saison 12 min à la vapeur.","Haricots rouges : dorer 3 min au Cookeo puis lancer la cuisson rapide 14 min.","Ajouter persil et ail en fin de cuisson.","Servir haricots rouges avec légumes vapeur, assaisonner sans excès de sel."],"mode":"Cookeo : Dorer puis Cuisson vapeur · Four Whirlpool : mode vapeur"}
 ];
+
+// Persistances locales (navigateur)
+const CLE_ING = 'menusIngBannis';
+const CLE_PLAT = 'menusPlatsBannis';
+const CLE_EXTRA = 'menusExtra';
+function cleIng(t) {
+  return t.toLowerCase().replace(/\d+/g,'').replace(/\b(g|kg|cl|ml|càs|càc|feuille|feuilles|tranche|tranches|petit|petite|gousse|gousses|tige|morceau)\b/g,'').replace(/[^a-zà-ÿ' ]/g,'').trim();
+}
+function chargerCle(cle) { try { return JSON.parse(localStorage.getItem(cle) || '[]'); } catch(e) { return []; } }
+function sauverCle(cle, val) { localStorage.setItem(cle, JSON.stringify(val)); }
+let ING_BANNIS = chargerCle(CLE_ING);
+
+let PLATS_BANNIS = chargerCle(CLE_PLAT);
+// Intégration des recettes de la réserve ajoutées par l'utilisateur
+chargerCle(CLE_EXTRA).forEach(id => { const r = RESERVE.find(x => x.id === id); if (r && !CATALOGUE.some(c => c.id === id)) CATALOGUE.push(r); });
