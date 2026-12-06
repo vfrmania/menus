@@ -18,24 +18,28 @@
   .steps .card { flex:1 1 180px; }
   .steps h3 { color:var(--accent); font-size:1rem; margin-bottom:.3rem; }
   .steps ol { padding-left:1.2rem; font-size:.9rem; }
-  .choixN { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
-  .choixN button { background:var(--green-l); color:var(--green); border:2px solid var(--green); border-radius:24px; padding:.5rem 1.4rem; font-size:1rem; cursor:pointer; font-weight:600; }
-  .choixN button.actif { background:var(--green); color:#fff; }
+  .config { display:flex; gap:1.5rem; flex-wrap:wrap; align-items:flex-end; margin:1rem 0; }
+  .config label { font-weight:600; display:block; font-size:.9rem; margin-bottom:.3rem; }
+  .config input { font-size:1.1rem; width:90px; padding:.4rem .6rem; border:2px solid var(--green); border-radius:8px; text-align:center; }
+  .btn { background:var(--green); color:#fff; border:none; border-radius:8px; padding:.6rem 1.3rem; font-size:1rem; cursor:pointer; font-weight:600; }
+  .btn:hover { background:#1b5e20; }
   .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; padding:1rem 1.2rem; margin:.7rem 0; display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; box-shadow:0 2px 4px rgba(0,0,0,.04); }
-  .plat .titre { flex:1 1 300px; }
+  .plat .titre { flex:1 1 280px; }
   .plat .titre b { font-size:1.05rem; }
   .plat .titre small { color:#666; display:block; }
   .meta { font-size:.85rem; color:#555; }
   .meta span { background:var(--green-l); color:var(--green); border-radius:14px; padding:.1rem .6rem; margin-right:.3rem; white-space:nowrap; display:inline-block; }
+  .pers { display:flex; align-items:center; gap:.3rem; }
+  .pers input { width:56px; padding:.25rem; border:1px solid #bbb; border-radius:6px; text-align:center; font-size:.9rem; }
+  .pers button { width:28px; height:28px; border:none; border-radius:6px; background:var(--green-l); color:var(--green); font-size:1.1rem; cursor:pointer; font-weight:700; }
   .valider, .refuser { border:none; border-radius:8px; padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer; font-weight:600; }
   .valider { background:var(--green); color:#fff; }
   .valider:hover { background:#1b5e20; }
   .refuser { background:#ffebee; color:var(--red); }
-  .valide { border-color:var(--green); background:var(--green-l); }
   .barre { height:12px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:.8rem 0; }
   .barre>div { height:100%; background:var(--green); transition:width .3s; }
   .note { background:#fff8e1; border-left:4px solid var(--accent); padding:.8rem 1rem; border-radius:6px; font-size:.9rem; margin:1rem 0; }
-  textarea { width:100%; min-height:140px; font-family:inherit; border:1px solid #ccc; border-radius:8px; padding:.8rem; font-size:.9rem; }
+  textarea { width:100%; min-height:160px; font-family:inherit; border:1px solid #ccc; border-radius:8px; padding:.8rem; font-size:.9rem; }
   button.copier { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:.6rem 1.2rem; margin-top:.5rem; cursor:pointer; font-weight:600; }
   .cache { display:none; }
   footer { text-align:center; padding:2rem 1rem; color:#777; font-size:.85rem; }
@@ -65,15 +69,22 @@
   <section>
     <h2>🍽️ Sélection de la semaine (mode JOW)</h2>
     <div class="card">
-      <p><b>Étape 1 :</b> Combien de plats pour cette semaine ?</p>
-      <div class="choixN" id="choixN">
-        <button onclick="choisirN(3)">3</button>
-        <button onclick="choisirN(5)">5</button>
-        <button onclick="choisirN(7)">7</button>
-        <button onclick="choisirN(10)">10</button>
+      <p><b>Étape 1 :</b> Configurez votre semaine, puis lancez les propositions.</p>
+      <div class="config">
+        <div>
+          <label for="nbPlats">Nombre de plats</label>
+          <input type="number" id="nbPlats" min="1" max="24" value="7">
+        </div>
+        <div>
+          <label for="nbPers">Personnes par recette</label>
+          <input type="number" id="nbPers" min="1" max="12" value="2">
+        </div>
+        <div>
+          <button class="btn" onclick="demarrer()">🎲 Lancer les propositions</button>
+        </div>
       </div>
       <div id="zonePlats" class="cache">
-        <p><b>Étape 2 :</b> Validez ou refusez chaque plat. Les plats refusés sont remplacés par de nouvelles propositions, jusqu'à sélection complète.</p>
+        <p><b>Étape 2 :</b> Validez ou refusez chaque plat. Les plats refusés sont remplacés par de nouvelles propositions, jusqu'à sélection complète. Le nombre de personnes reste modifiable sur chaque plat validé.</p>
         <div class="barre"><div id="progression" style="width:0%"></div></div>
         <p id="compteur" style="font-size:.9rem;color:#555"></p>
         <div id="listePlats"></div>
@@ -90,14 +101,21 @@
 <script src="plats.js"></script>
 <script>
 let N = 0;
-let propositions = [];   // plats actuellement proposés
-let valides = [];         // plats validés
-let refus = new Set();    // ids déjà refusés (on ne repropose pas)
+let propositions = [];
+let valides = [];        // { plat, pers }
+let refus = new Set();
 
-function choisirN(n) {
+function lirePers() {
+  let v = parseInt(document.getElementById('nbPers').value, 10);
+  if (isNaN(v) || v < 1) v = 2;
+  return v;
+}
+
+function demarrer() {
+  let n = parseInt(document.getElementById('nbPlats').value, 10);
+  if (isNaN(n) || n < 1) { alert('Indiquez un nombre de plats.'); return; }
+  if (n > CATALOGUE.length) { n = CATALOGUE.length; document.getElementById('nbPlats').value = n; alert('Le catalogue contient ' + n + ' plats, c\u2019est le maximum pour cette semaine.'); }
   N = n;
-  document.querySelectorAll('#choixN button').forEach(b => b.classList.remove('actif'));
-  event.target.classList.add('actif');
   valides = []; refus = new Set();
   propositions = tirer(n);
   document.getElementById('zonePlats').classList.remove('cache');
@@ -105,8 +123,7 @@ function choisirN(n) {
 }
 
 function tirer(nb) {
-  const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !valides.some(v => v.id === p.id) && !propositions.some(q => q.id === p.id));
-  // Mélange et variété de catégories
+  const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !valides.some(v => v.plat.id === p.id) && !propositions.some(q => q.id === p.id));
   const melange = dispo.sort(() => Math.random() - 0.5);
   const cats = new Set();
   const choisis = [];
@@ -129,8 +146,30 @@ function afficher() {
       '<div class="meta">🍳 <span>' + p.app.join('</span><span>') + '</span></div>' +
       '<div class="meta">⏱️ ' + p.p + ' min prep · ' + p.c + ' min cuisson</div>' +
       '<div class="meta">🥔 ~' + p.g + ' g glucides/pers.</div>' +
-      '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>' +
+      '<div class="valider" style="display:none"></div>';
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '.5rem';
+    actions.innerHTML = '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>' +
       '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
+    div.appendChild(actions);
+    cont.appendChild(div);
+  });
+  // Plats validés (avec personnes modifiables)
+  valides.forEach(v => {
+    const div = document.createElement('div');
+    div.className = 'plat valide';
+    div.innerHTML = '<div class="titre"><b>✓ ' + v.plat.nom + '</b><small>' + v.plat.desc + '</small></div>' +
+      '<div class="meta pers">👥 <button onclick="chiffrer(' + v.plat.id + ',-1)">−</button>' +
+      '<input type="number" min="1" max="12" value="' + v.pers + '" onchange="setPers(' + v.plat.id + ',this.value)">' +
+      '<button onclick="chiffrer(' + v.plat.id + ',1)">+</button> pers.</div>' +
+      '<div class="meta">⏱️ ' + v.plat.p + ' min prep · ' + v.plat.c + ' min cuisson</div>' +
+      '<div class="meta">🥔 ~' + v.plat.g + ' g glucides/pers.</div>';
+    const annuler = document.createElement('button');
+    annuler.className = 'refuser';
+    annuler.textContent = 'Annuler';
+    annuler.onclick = () => annulerValidation(v.plat.id);
+    div.appendChild(annuler);
     cont.appendChild(div);
   });
   const nb = valides.length;
@@ -138,8 +177,8 @@ function afficher() {
   document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
   if (nb === N && N > 0) {
     document.getElementById('resume').classList.remove('cache');
-    document.getElementById('texteResume').value = 'SELECTION VALIDÉE — ' + nb + ' plats\n' +
-      valides.map(v => '- ' + v.nom + ' (prep ' + v.p + ' min, cuisson ' + v.c + ' min, appareils : ' + v.app.join(', ') + ')').join('\n');
+    document.getElementById('texteResume').value = 'SÉLECTION VALIDÉE — ' + nb + ' plats\n' +
+      valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
   } else {
     document.getElementById('resume').classList.add('cache');
   }
@@ -147,11 +186,15 @@ function afficher() {
 
 function valider(id) {
   const p = propositions.find(x => x.id === id);
-  valides.push(p);
+  valides.push({ plat: p, pers: lirePers() });
   propositions = propositions.filter(x => x.id !== id);
-  if (propositions.length < N - valides.length) {
-    propositions = propositions.concat(tirer(N - valides.length - propositions.length));
-  }
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  afficher();
+}
+
+function annulerValidation(id) {
+  valides = valides.filter(v => v.plat.id !== id);
+  if (propositions.length < N - valides.length) propositions = propositions.concat(tirer(N - valides.length - propositions.length));
   afficher();
 }
 
@@ -160,9 +203,21 @@ function refuserPlat(id) {
   propositions = propositions.filter(x => x.id !== id);
   propositions = propositions.concat(tirer(N - valides.length - propositions.length));
   if (propositions.length === 0 && valides.length < N) {
-    alert("Tous les plats du catalogue ont été vus ! Vibe en ajoutera de nouveaux.");
+    alert('Tous les plats du catalogue ont été vus ! Vibe en ajoutera de nouveaux.');
   }
   afficher();
+}
+
+function chiffrer(id, delta) {
+  const v = valides.find(x => x.plat.id === id);
+  const nv = Math.min(12, Math.max(1, v.pers + delta));
+  v.pers = nv; afficher();
+}
+function setPers(id, val) {
+  const v = valides.find(x => x.plat.id === id);
+  let nv = parseInt(val, 10);
+  if (isNaN(nv) || nv < 1) nv = 2;
+  v.pers = Math.min(12, nv); afficher();
 }
 
 function copierResume() {
