@@ -5,66 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nos Repas Équilibrés — Patricia &amp; Mickael</title>
 <style>
-  :root { --green:#2e7d32; --green-l:#e8f5e9; --accent:#ff8f00; --dark:#1b2a1b; }
+  :root { --green:#2e7d32; --green-l:#e8f5e9; --accent:#ff8f00; --red:#c62828; --dark:#1b2a1b; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:'Segoe UI', system-ui, sans-serif; color:var(--dark); background:#fafafa; line-height:1.6; }
-  header { background:linear-gradient(135deg,var(--green),#1b5e20); color:#fff; padding:2.5rem 1rem; text-align:center; }
-  header h1 { font-size:2rem; margin-bottom:.3rem; }
-  header p { opacity:.9; }
-  main { max-width:900px; margin:2rem auto; padding:0 1rem; }
-  h2 { color:var(--green); margin:1.8rem 0 .8rem; border-bottom:3px solid var(--green-l); padding-bottom:.3rem; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin:1rem 0; }
-  .card { background:#fff; border:1px solid #e0e0e0; border-radius:12px; padding:1.2rem; box-shadow:0 2px 6px rgba(0,0,0,.05); }
-  .card h3 { color:var(--accent); margin-bottom:.5rem; font-size:1.05rem; }
-  .card ul { padding-left:1.2rem; }
-  .card li { margin:.25rem 0; }
-  .tag { display:inline-block; background:var(--green-l); color:var(--green); border-radius:20px; padding:.15rem .7rem; font-size:.8rem; margin:.15rem; }
+  header { background:linear-gradient(135deg,var(--green),#1b5e20); color:#fff; padding:2rem 1rem; text-align:center; }
+  header h1 { font-size:1.8rem; }
+  header p { opacity:.9; font-size:.95rem; }
+  main { max-width:1000px; margin:1.5rem auto; padding:0 1rem; }
+  h2 { color:var(--green); margin:1.5rem 0 .8rem; border-bottom:3px solid var(--green-l); padding-bottom:.3rem; }
+  .card { background:#fff; border:1px solid #e0e0e0; border-radius:12px; padding:1.2rem; margin:1rem auto; box-shadow:0 2px 6px rgba(0,0,0,.05); }
+  .steps { display:flex; gap:1rem; flex-wrap:wrap; margin:1rem 0; }
+  .steps .card { flex:1 1 180px; }
+  .steps h3 { color:var(--accent); font-size:1rem; margin-bottom:.3rem; }
+  .steps ol { padding-left:1.2rem; font-size:.9rem; }
+  .choixN { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
+  .choixN button { background:var(--green-l); color:var(--green); border:2px solid var(--green); border-radius:24px; padding:.5rem 1.4rem; font-size:1rem; cursor:pointer; font-weight:600; }
+  .choixN button.actif { background:var(--green); color:#fff; }
+  .plat { background:#fff; border:2px solid #e0e0e0; border-radius:12px; padding:1rem 1.2rem; margin:.7rem 0; display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; box-shadow:0 2px 4px rgba(0,0,0,.04); }
+  .plat .titre { flex:1 1 300px; }
+  .plat .titre b { font-size:1.05rem; }
+  .plat .titre small { color:#666; display:block; }
+  .meta { font-size:.85rem; color:#555; }
+  .meta span { background:var(--green-l); color:var(--green); border-radius:14px; padding:.1rem .6rem; margin-right:.3rem; white-space:nowrap; display:inline-block; }
+  .valider, .refuser { border:none; border-radius:8px; padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer; font-weight:600; }
+  .valider { background:var(--green); color:#fff; }
+  .valider:hover { background:#1b5e20; }
+  .refuser { background:#ffebee; color:var(--red); }
+  .valide { border-color:var(--green); background:var(--green-l); }
+  .barre { height:12px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:.8rem 0; }
+  .barre>div { height:100%; background:var(--green); transition:width .3s; }
   .note { background:#fff8e1; border-left:4px solid var(--accent); padding:.8rem 1rem; border-radius:6px; font-size:.9rem; margin:1rem 0; }
+  textarea { width:100%; min-height:140px; font-family:inherit; border:1px solid #ccc; border-radius:8px; padding:.8rem; font-size:.9rem; }
+  button.copier { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:.6rem 1.2rem; margin-top:.5rem; cursor:pointer; font-weight:600; }
+  .cache { display:none; }
   footer { text-align:center; padding:2rem 1rem; color:#777; font-size:.85rem; }
-  a { color:var(--green); }
+  .tag { display:inline-block; background:var(--green-l); color:var(--green); border-radius:20px; padding:.15rem .7rem; font-size:.8rem; margin:.15rem; }
 </style>
 </head>
 <body>
 <header>
   <h1>🥗 Nos Repas Équilibrés</h1>
-  <p>Patricia &amp; Mickael — variés, rapides et adaptés au diabète</p>
+  <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
   <section>
     <h2>📌 Nos principes</h2>
-    <div class="cards">
-      <div class="card"><h3>⏱️ Rapide</h3><ul><li>Préparation ≤ 20 minutes</li><li>Appareils modernes mis à profit</li></ul></div>
-      <div class="card"><h3>🩺 Adapté au diabète</h3><ul><li>Index glycémique bas</li><li>Glucides contrôlés et comptés</li><li>Fibres et légumes à chaque repas</li></ul></div>
-      <div class="card"><h3>🧂 Limité</h3><ul><li>Sucre ajouté : zéro</li><li>Sel réduit (herbes et épices)</li><li>Peu de graisses saturées</li></ul></div>
-      <div class="card"><h3>🌍 Varié</h3><ul><li>Cuisines du monde</li><li>Différentes sources de protéines</li><li>Produits de saison</li></ul></div>
+    <div class="steps">
+      <div class="card"><h3>⏱️ Rapide</h3><ol><li>Préparation ≤ 20 min</li><li>Appareils modernes mis à profit</li></ol></div>
+      <div class="card"><h3>🥦 Équilibré</h3><ol><li>Index glycémique bas</li><li>Glucides contrôlés</li><li>Légumes à chaque repas</li></ol></div>
+      <div class="card"><h3>🧂 Limité</h3><ol><li>Zéro sucre ajouté</li><li>Sel réduit</li><li>Peu de graisses saturées</li></ol></div>
+      <div class="card"><h3>🌍 Varié</h3><ol><li>Cuisines du monde</li><li>Saisonnalité</li><li>Protéines variées</li></ol></div>
     </div>
-  </section>
-  <section>
-    <h2>🍳 Nos appareils de cuisson</h2>
+    <h2>🍳 Nos appareils</h2>
     <p>
-      <span class="tag">Plaques induction</span>
-      <span class="tag">2 fours combinés micro-ondes + vapeur</span>
-      <span class="tag">Cookeo</span>
-      <span class="tag">Actifry</span>
-      <span class="tag">Cuiseur à riz</span>
-      <span class="tag">Blender</span>
-      <span class="tag">Mixeur plongeant</span>
-      <span class="tag">Hachoir</span>
-      <span class="tag">Trancheuse</span>
-      <span class="tag">Râpe électrique</span>
-      <span class="tag">Grand réfrigérateur</span>
-      <span class="tag">Congélateur</span>
+      <span class="tag">Plaques induction</span><span class="tag">2 fours combinés micro-ondes + vapeur</span><span class="tag">Cookeo</span><span class="tag">Actifry</span><span class="tag">Cuiseur à riz</span><span class="tag">Blender</span><span class="tag">Mixeur plongeant</span><span class="tag">Hachoir</span><span class="tag">Trancheuse</span><span class="tag">Râpe électrique</span><span class="tag">Grand réfrigérateur</span><span class="tag">Congélateur</span>
     </p>
   </section>
+
   <section>
-    <h2>🍽️ Menus de la semaine</h2>
-    <div class="note">Les menus et recettes seront ajoutés ici après validation des propositions. Semaine du 7 au 13 décembre 2026 à venir.</div>
+    <h2>🍽️ Sélection de la semaine (mode JOW)</h2>
+    <div class="card">
+      <p><b>Étape 1 :</b> Combien de plats pour cette semaine ?</p>
+      <div class="choixN" id="choixN">
+        <button onclick="choisirN(3)">3</button>
+        <button onclick="choisirN(5)">5</button>
+        <button onclick="choisirN(7)">7</button>
+        <button onclick="choisirN(10)">10</button>
+      </div>
+      <div id="zonePlats" class="cache">
+        <p><b>Étape 2 :</b> Validez ou refusez chaque plat. Les plats refusés sont remplacés par de nouvelles propositions, jusqu'à sélection complète.</p>
+        <div class="barre"><div id="progression" style="width:0%"></div></div>
+        <p id="compteur" style="font-size:.9rem;color:#555"></p>
+        <div id="listePlats"></div>
+        <div id="resume" class="cache">
+          <p><b>Étape 3 :</b> Sélection complète ! Copiez ce résumé et envoyez-le dans la conversation Vibe pour que les recettes détaillées soient publiées et la liste Bring! mise à jour.</p>
+          <textarea id="texteResume" readonly></textarea>
+          <button class="copier" onclick="copierResume()">📋 Copier le résumé</button>
+        </div>
+      </div>
+    </div>
   </section>
-  <section>
-    <h2>🛒 Liste de courses</h2>
-    <div class="note">La liste de courses sera mise à jour sur Bring! après validation du menu (liste partagée « Alimentation »).</div>
-  </section>
+  <footer>Site généré par Vibe — catalogue enrichi chaque semaine.</footer>
 </main>
-<footer>Site généré par Vibe — Mis à jour automatiquement à chaque nouvelle semaine de menus.</footer>
+<script src="plats.js"></script>
+<script>
+let N = 0;
+let propositions = [];   // plats actuellement proposés
+let valides = [];         // plats validés
+let refus = new Set();    // ids déjà refusés (on ne repropose pas)
+
+function choisirN(n) {
+  N = n;
+  document.querySelectorAll('#choixN button').forEach(b => b.classList.remove('actif'));
+  event.target.classList.add('actif');
+  valides = []; refus = new Set();
+  propositions = tirer(n);
+  document.getElementById('zonePlats').classList.remove('cache');
+  afficher();
+}
+
+function tirer(nb) {
+  const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !valides.some(v => v.id === p.id) && !propositions.some(q => q.id === p.id));
+  // Mélange et variété de catégories
+  const melange = dispo.sort(() => Math.random() - 0.5);
+  const cats = new Set();
+  const choisis = [];
+  for (const p of melange) {
+    if (choisis.length >= nb) break;
+    if (cats.has(p.cat) && choisis.length < nb - 1) continue;
+    choisis.push(p); cats.add(p.cat);
+  }
+  for (const p of melange) { if (choisis.length >= nb) break; if (!choisis.includes(p)) choisis.push(p); }
+  return choisis.slice(0, nb);
+}
+
+function afficher() {
+  const cont = document.getElementById('listePlats');
+  cont.innerHTML = '';
+  propositions.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'plat';
+    div.innerHTML = '<div class="titre"><b>' + p.nom + '</b><small>' + p.desc + '</small></div>' +
+      '<div class="meta">🍳 <span>' + p.app.join('</span><span>') + '</span></div>' +
+      '<div class="meta">⏱️ ' + p.p + ' min prep · ' + p.c + ' min cuisson</div>' +
+      '<div class="meta">🥔 ~' + p.g + ' g glucides/pers.</div>' +
+      '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>' +
+      '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
+    cont.appendChild(div);
+  });
+  const nb = valides.length;
+  document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
+  document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N;
+  if (nb === N && N > 0) {
+    document.getElementById('resume').classList.remove('cache');
+    document.getElementById('texteResume').value = 'SELECTION VALIDÉE — ' + nb + ' plats\n' +
+      valides.map(v => '- ' + v.nom + ' (prep ' + v.p + ' min, cuisson ' + v.c + ' min, appareils : ' + v.app.join(', ') + ')').join('\n');
+  } else {
+    document.getElementById('resume').classList.add('cache');
+  }
+}
+
+function valider(id) {
+  const p = propositions.find(x => x.id === id);
+  valides.push(p);
+  propositions = propositions.filter(x => x.id !== id);
+  if (propositions.length < N - valides.length) {
+    propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  }
+  afficher();
+}
+
+function refuserPlat(id) {
+  refus.add(id);
+  propositions = propositions.filter(x => x.id !== id);
+  propositions = propositions.concat(tirer(N - valides.length - propositions.length));
+  if (propositions.length === 0 && valides.length < N) {
+    alert("Tous les plats du catalogue ont été vus ! Vibe en ajoutera de nouveaux.");
+  }
+  afficher();
+}
+
+function copierResume() {
+  const t = document.getElementById('texteResume');
+  t.select(); document.execCommand('copy');
+  alert('Résumé copié ! Collez-le dans la conversation Vibe.');
+}
+</script>
 </body>
 </html>
