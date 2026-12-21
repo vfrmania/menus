@@ -1,8 +1,5 @@
-30 recettes valides
-aucun doublon de nom
-plats.js OK: CATALOGUE=1080 RESERVE=500 id max=1656
-fam Alsace=30
+depart len=64425 v2.46=2
+css ajoute=true
 syntaxe script = OK
-final index len=64425 v2.46=2
+final len=64701 v2.47=3
 fin html=true
-apercu chips=
