@@ -1,4 +1,21 @@
-' + (rep.error || ('erreur ' + r.status)));
+age.setItem('majSync', String(d.maj || 0));
+}
+
+function configurerSync() { ouvrirReglages(); }
+
+async function chargementSync(verbeux) {
+  const code = localStorage.getItem('syncCode');
+  const relais = localStorage.getItem('bringRelais');
+  if (!code || !relais) return;
+  try {
+    const r = await fetch(relais.replace(/\/$/, '') + '/sync/load', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    });
+    const rep = await r.json();
+    if (!rep.ok) {
+      if (verbeux) alert('Synchronisation impossible : ' + (rep.error || ('erreur ' + r.status)));
       return;
     }
     const d = rep.data || {};

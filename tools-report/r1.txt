@@ -1,4 +1,11 @@
-" style="margin-top:.4rem" title="Mode de cuisson de vos appareils">🎛️ ' + p.mode + '</div>' : '') +
+ap((i, idx) => {
+    const b = ING_BANNIS.includes(cleIng(i));
+    return '<span class="ing' + (b ? ' banni' : '') + '" onclick="basculeIng(event,' + p.id + ',' + idx + ')" title="Cliquer pour bannir cet ingrédient">' + i + '</span>';
+  }).join('');
+  return '<div class="detail">' +
+    '<h4>🧺 Ingrédients (2 pers.) — cliquez sur un ingrédient pour le bannir</h4>' + ings +
+    '<div class="nutr">Valeurs nutritives par personne : 🥔 ~' + p.g + ' g glucides · 🧂 ~' + p.s.toFixed(1) + ' g sel · 🧈 ~' + p.f.toFixed(1) + ' g graisses saturées</div>' +
+    (p.mode ? '<div class="item" style="margin-top:.4rem" title="Mode de cuisson de vos appareils">🎛️ ' + p.mode + '</div>' : '') +
     '<h4 style="margin-top:.6rem">👨‍🍳 Recette</h4><ol class="etapes">' + p.etapes.map(e => '<li>' + e + '</li>').join('') + '</ol>' +
     (dansMenus ? '' : '<button class="nePlus" onclick="nePlusProposer(' + p.id + ')">🚫 Cette recette ne nous convient pas (ne plus la proposer)</button>') +
     '<div class="avertBan">Les bannis (ingrédients et recettes) sont enregistrés dans ce navigateur et ne sont plus proposés.</div>' +
@@ -489,21 +496,4 @@ function adopterLegacy(d) {
   PLATS_BANNIS = Array.isArray(d.platsBannis) ? d.platsBannis : []; sauverCle(CLE_PLAT, PLATS_BANNIS);
   sauverCle(CLE_MENUS, Array.isArray(d.menus) ? d.menus : []); menusEngages = chargerMenus();
   ['majFavoris', 'majIng', 'majPlats', 'majMenus', 'majExtras'].forEach(c => localStorage.setItem(c, String(d.maj || 0)));
-  localStorage.setItem('majSync', String(d.maj || 0));
-}
-
-function configurerSync() { ouvrirReglages(); }
-
-async function chargementSync(verbeux) {
-  const code = localStorage.getItem('syncCode');
-  const relais = localStorage.getItem('bringRelais');
-  if (!code || !relais) return;
-  try {
-    const r = await fetch(relais.replace(/\/$/, '') + '/sync/load', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code })
-    });
-    const rep = await r.json();
-    if (!rep.ok) {
-      if (verbeux) alert('Synchronisation impossible : 
+  localStor
