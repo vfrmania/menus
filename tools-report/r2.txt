@@ -1,0 +1,85 @@
+' + (rep.error || ('erreur ' + r.status)));
+      return;
+    }
+    const d = rep.data || {};
+    const formatRubriques = d.majMenus !== undefined || d.majFavoris !== undefined;
+    if (rep.data && formatRubriques) {
+      appliquerSync(d);
+      afficher();
+      const rr = await sauverSync();
+      if (verbeux) alert(rr === 'ok' ? '☁️ Synchronisation réussie : chaque rubrique est à jour (la plus récente gagne).' : (rr === 'erreur' ? '❌ Échec de l envoi vers le cloud : vérifiez l URL du relais et le code.' : 'Aucune donnée à synchroniser.'));
+      return;
+    }
+    const majServeur = rep.data ? (rep.data.maj || 0) : 0;
+    const majLocal = Number(localStorage.getItem('majSync') || 0);
+    const serveurVide = !(d.favoris || []).length && !(d.ingBannis || []).length && !(d.platsBannis || []).length && !(d.menus || []).length;
+    const localVide = !FAVORIS.length && !ING_BANNIS.length && !PLATS_BANNIS.length && !menusEngages.length;
+    if (rep.data && !serveurVide && (majServeur > majLocal || localVide)) {
+      adopterLegacy(d);
+      afficher();
+      if (verbeux) alert('☁️ Données récupérées : vos menus, favoris et bannissements sont à jour.');
+    } else {
+      const rr = await sauverSync();
+      if (verbeux) alert(rr === 'ok' ? (serveurVide && !localVide ? '☁️ Le cloud était vide : vos données locales ont été envoyées et protégées.' : '☁️ Vos données locales (les plus récentes) ont été envoyées dans le cloud.') : (rr === 'erreur' ? '❌ Échec de l envoi vers le cloud : vérifiez l URL du relais et le code.' : 'Aucune donnée à envoyer.'));
+    }
+  } catch (e) {
+    if (verbeux) alert('Synchronisation impossible : ' + (e.message || e) + ' — vérifiez l URL du relais dans les réglages.');
+  }
+}
+
+function coursesTexte() { return ((window.__panierValide && window.__coursesFinal) ? window.__coursesFinal : (window.__courses || [])).join('\n'); }
+function copierTexte(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  alert('Copié !');
+}
+function imprimerCourses() {
+  const w = window.open('', '_blank');
+  w.document.write('<h1>Liste de courses</h1><ul>' + coursesTexte().split('\n').map(l => '<li>' + l + '</li>').join('') + '</ul>');
+  w.document.close(); w.print();
+}
+
+function r_ingredient(r, mots) { return r.ing.some(i => { const il = i.toLowerCase(); return mots.some(m => il.includes(m)); }); }
+
+function demanderRecettes() {
+  const q = (document.getElementById('recherche').value || '').trim().toLowerCase();
+  const deja = CATALOGUE.map(c => c.id);
+  let cand = RESERVE.filter(r => !deja.includes(r.id) && !estBanni(r));
+  if (q) {
+    // chaque mot de la recherche doit être présent (nom, description, ingrédients, catégorie),
+    // le singulier/pluriel est toléré
+    const mots = q.split(/\s+/).map(m => m.replace(/s$/, ''));
+    const contient = (t) => { const tl = t.toLowerCase(); return mots.every(m => tl.includes(m)); };
+    const f = cand.filter(r => contient(r.nom) || contient(r.desc) || r.ing.some(i => contient(i)) || contient(r.cat));
+    if (f.length) {
+      // priorité aux recettes contenant l'ingrédient recherché
+      cand = f.sort((a, b) => {
+        const aI = r_ingredient(a, mots) ? 0 : 1;
+        const bI = r_ingredient(b, mots) ? 0 : 1;
+        return aI - bI;
+      });
+    }
+  }
+  const choisis = cand.slice(0, 5);
+  if (!choisis.length) { alert('Aucune nouvelle recette disponible pour cette recherche pour le moment.'); return; }
+  choisis.forEach(r => CATALOGUE.push(r));
+  const extras = chargerCle(CLE_EXTRA).concat(choisis.map(r => r.id));
+  sauverCle(CLE_EXTRA, extras); toucherCol('majExtras');
+  if (N > 0) {
+    // les nouvelles recettes sont placées en tête des propositions,
+    // en remplaçant au besoin des propositions non validées
+    const place = N - valides.length;
+    propositions = choisis.concat(propositions.filter(p => !choisis.some(c => c.id === p.id)));
+    propositions = propositions.slice(0, Math.max(place, choisis.length));
+  }
+  afficher();
+  alert(choisis.length + ' nouvelle(s) recette(s) ajoutée(s) au catalogue :\n' + choisis.map(r => '• ' + r.nom).join('\n') + (N > 0 ? '\nElles sont affichées en tête des propositions.' : '\nLancez les propositions pour les voir.'));
+  document.getElementById('zonePlats').classList.remove('cache');
+}
+
+
+if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) { const ap = document.getElementById('accPrincipes'); if (ap) ap.removeAttribute('open'); }
+chargementSync();
+</script>
+</body>
+</html>

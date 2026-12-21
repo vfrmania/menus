@@ -1,0 +1,509 @@
+" style="margin-top:.4rem" title="Mode de cuisson de vos appareils">🎛️ ' + p.mode + '</div>' : '') +
+    '<h4 style="margin-top:.6rem">👨‍🍳 Recette</h4><ol class="etapes">' + p.etapes.map(e => '<li>' + e + '</li>').join('') + '</ol>' +
+    (dansMenus ? '' : '<button class="nePlus" onclick="nePlusProposer(' + p.id + ')">🚫 Cette recette ne nous convient pas (ne plus la proposer)</button>') +
+    '<div class="avertBan">Les bannis (ingrédients et recettes) sont enregistrés dans ce navigateur et ne sont plus proposés.</div>' +
+    '</div>';
+}
+
+function cartesPlat(p, estValide, pers, detailOuvert, realise) {
+  let div = document.createElement('div');
+  div.className = 'plat' + (estValide ? ' valide' : '');
+  let total = p.p + p.c;
+  let html = '<div class="illus">' + (p.emoji || '🍽️') + '</div>';
+  html += '<div class="titreZone" onclick="toggleDetail(this)">';
+  html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b><small>' + p.desc + '</small>';
+  html += '<div class="plages">';
+  html += '<div class="item"><span title="préparation">🔪 ' + p.p + ' min</span> <span title="cuisson">🔥 ' + p.c + ' min</span> <span class="total" title="temps total">⏱️ ' + total + ' min</span></div>';
+  html += saisonHTML(p);
+  html += santeHTML(p);
+  if (!estValide && REALISES.includes(p.id)) html += '<div class="item" style="color:var(--accent)" title="Recette déjà réalisée par le passé">🔁 <b>Déjà réalisée</b></div>';
+  html += '</div>';
+  html += '<div class="plages apps" style="margin-top:.3rem"><span>🍳 ' + p.app.join('</span><span>') + '</span></div>';
+  html += '<div style="margin-top:.3rem"><span class="lienDetail">Recette et ingrédients ▾</span></div>';
+  html += '</div></div>';
+  html += '<div class="actions">';
+  html += '<button class="star' + (FAVORIS.includes(p.id) ? ' actif' : '') + '" onclick="toggleFavori(' + p.id + ')" title="' + (FAVORIS.includes(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris : proposé plus fréquemment') + '">' + (FAVORIS.includes(p.id) ? '⭐' : '☆') + '</button>';
+  if (estValide) {
+    html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
+    html += realise
+      ? '<button class="valider" onclick="envoyerRecetteBring(' + p.id + ')" title="Envoyer les ingrédients de cette recette vers Bring!">📤 Bring!</button> <button class="refuser" onclick="recetteRealisee(' + p.id + ')" title="Retire ce plat des Menus selectionnés">✅ Recette réalisée</button>'
+      : '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
+  } else {
+    html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
+    html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
+  }
+  html += '</div>';
+  html += '<div class="detail' + (detailOuvert ? '' : ' cache') + '" id="det' + p.id + (realise ? 'm' : '') + '">' + detailHTML(p, !!realise).replace('<div class="detail">', '').replace(/<\/div>$/, '') + '</div>';
+  div.innerHTML = html;
+  return div;
+}
+
+function toggleDetail(el) {
+  const d = el.closest('.plat').querySelector('.detail');
+  if (d) d.classList.toggle('cache');
+}
+
+function basculeIng(ev, id, idx) {
+  ev.stopPropagation();
+  const p = CATALOGUE.find(x => x.id === id);
+  const k = cleIng(p.ing[idx]);
+  const i = ING_BANNIS.indexOf(k);
+  if (i >= 0) { ING_BANNIS.splice(i, 1); }
+  else { ING_BANNIS.push(k); }
+  sauverCle(CLE_ING, ING_BANNIS); toucherCol('majIng'); sauverSync();
+  // retirer des propositions les plats contenant l'ingrédient banni
+  propositions = propositions.filter(q => !estBanni(q));
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  afficher();
+  const zone = ev.target.closest('#menusPlats') ? '#menusPlats' : '#listePlats';
+  const d = document.querySelector(zone + ' .detail[id^="det' + id + '"]');
+  if (d) d.classList.remove('cache');
+  if (i < 0) alert('« ' + p.ing[idx] + ' » banni : les plats en contenant ne seront plus proposés. Il ne sera plus proposé (modifiable dans la section « Éléments bannis »).');
+}
+
+function nePlusProposer(id) {
+  if (!PLATS_BANNIS.includes(id)) PLATS_BANNIS.push(id);
+  sauverCle(CLE_PLAT, PLATS_BANNIS); toucherCol('majPlats'); sauverSync();
+  propositions = propositions.filter(q => q.id !== id);
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  valides = valides.filter(v => v.plat.id !== id);
+  if (propositions.length === 0 && nbTour < N) {
+    alert('Recette retirée. Tous les autres plats du catalogue ont été vus ou bannis : Vibe en ajoutera de nouveaux.');
+  }
+  afficher();
+}
+
+let ongletCourant = 'menus';
+function montrerOnglet(t) {
+  ongletCourant = t;
+  document.getElementById('tab-selection').classList.toggle('actif', t === 'selection');
+  document.getElementById('tab-menus').classList.toggle('actif', t === 'menus');
+  document.getElementById('panneauSelection').classList.toggle('cache', t !== 'selection');
+  document.getElementById('panneauMenus').classList.toggle('cache', t !== 'menus');
+}
+
+function afficher() {
+  const accF = document.getElementById('accFavoris');
+  const zf = document.getElementById('zoneFavoris');
+  document.getElementById('nbFavoris').textContent = FAVORIS.length;
+  accF.classList.toggle('cache', FAVORIS.length === 0);
+  if (FAVORIS.length) {
+    let f = '<div class="detail" style="margin:.6rem 0"><b>⭐ Favoris</b> (proposés plus fréquemment) — <b style="color:var(--green)">+</b> envoie le plat directement dans « Menus selectionnés », <b style="color:var(--red)">×</b> le retire des favoris :<br>';
+    FAVORIS.forEach(id => { const pp = CATALOGUE.find(x => x.id === id); if (pp) { const deja = menusEngages.some(v => v.plat.id === id); f += '<span class="ing statique">' + pp.nom + ' ' + (deja ? '<button class="btn" style="font-size:.72rem;padding:0 .35rem;margin-left:.15rem" title="Déjà dans les Menus selectionnés" disabled>✓</button>' : '<button class="btnAjout" title="Ajouter directement aux Menus selectionnés (' + lirePers() + ' pers.)" onclick="ajouterAuxMenus(' + id + ')"><b>+</b></button>') + '<button class="btnRm" title="Retirer des favoris" onclick="toggleFavori(' + id + ')"><b>×</b></button></span>'; } });
+    f += '</div>';
+    zf.innerHTML = f;
+  } else { zf.innerHTML = ''; }
+  const accB = document.getElementById('accBannis');
+  const zb = document.getElementById('zoneBannis');
+  document.getElementById('nbBannis').textContent = ING_BANNIS.length + PLATS_BANNIS.length;
+  accB.classList.toggle('cache', !(ING_BANNIS.length || PLATS_BANNIS.length));
+  if (ING_BANNIS.length || PLATS_BANNIS.length) {
+    let b = '<div class="detail" style="margin:.6rem 0"><b>🚫 Éléments bannis</b> — cliquez pour réintégrer :<br>';
+    ING_BANNIS.forEach(k => { b += '<span class="ing banni" title="Réintégrer" onclick="reintegrerIng(\'' + k + '\')">' + k + '</span>'; });
+    PLATS_BANNIS.forEach(id => { const pp = CATALOGUE.find(x => x.id === id); if (pp) b += '<span class="ing banni" title="Réintégrer" onclick="reintegrerPlat(' + id + ')">' + pp.nom + '</span>'; });
+    b += '</div>';
+    zb.innerHTML = b;
+  } else { zb.innerHTML = ''; }
+  const q = (document.getElementById('recherche').value || '').trim();
+  const sansAccent = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae').toLowerCase();
+  const qn = sansAccent(q);
+  const MONDE_KW = /curry|wok|tajine|couscous|kefta|merguez|chorba|harira|chakchouka|massala|masala|tandoori|tikka|dal |sate |satay|pad thai|tom kha|tom yum|bo bun|nem|pho|miso|ramen|yakisoba|okonomiyaki|oyakodon|donburi|bibimbap|kimchi|nasi goreng|rendang|laksa|teriyaki|wasabi|ceviche|feijoada|moqueca|colombo|accras|carry |rougail|fajita|taco|burrito|quesadilla|chili|guacamole|enchilada|paella|gazpacho|pisto |albondigas|bacalhau|jambalaya|gumbo|cajun|moussaka|tzatziki|grecque|souvlaki|falafel|hummus|kebab|boulgour|taboule|carbonara|bolognaise|risotto|saltimbocca|caponata|ribollita|osso buco|al ajillo|fasolada|briam|paneer|aloo gobi|stroganoff|bortsch|kottbullar|stir-fry|soja|sichuan|gremolata/i;
+  const estMonde = p => p.monde || MONDE_KW.test(p.nom + ' ' + p.desc);
+  const deCat = p => !catFiltre ? true : (catFiltre === '🌍 Monde' ? estMonde(p) : catFiltre === 'Classiques français' ? p.fam === 'Classiques' : catFiltre === 'Nord-Picardie-Belgique' ? p.fam === 'Nord' : p.cat === catFiltre);
+  const motsQ = qn.split(/\s+/).filter(Boolean);
+  const correspond = p => !q || motsQ.every(m => sansAccent(p.nom).includes(m) || sansAccent(p.desc).includes(m) || sansAccent(p.cat).includes(m) || p.app.some(a => sansAccent(a).includes(m)) || p.ing.some(i => sansAccent(i).includes(m)));
+  const cont = document.getElementById('listePlats');
+  document.querySelectorAll('.chipCat').forEach(b => b.classList.toggle('actif', b.dataset.cat === catFiltre));
+  document.querySelectorAll('.tag[data-app]').forEach(b => b.classList.toggle('actif', b.dataset.app === appFiltre));
+  const chipR = document.getElementById('chipRealisees'); if (chipR) { chipR.textContent = LIB_FILTRE_REALISES[filtreRealises] || LIB_FILTRE_REALISES.masquer; chipR.title = filtreRealises === 'masquer' ? 'Les recettes déjà réalisées sont masquées — un clic pour tout afficher' : filtreRealises === 'tout' ? 'Toutes les recettes sont affichées — un clic pour ne voir que les déjà réalisées' : 'Seules les recettes déjà réalisées sont affichées — un clic pour les masquer à nouveau'; chipR.classList.toggle('actif', filtreRealises !== 'tout'); }
+  cont.innerHTML = '';
+  propositions.filter(p => deCat(p) && correspond(p) && deApp(p)).forEach(p => cont.appendChild(cartesPlat(p, false)));
+  valides.filter(v => correspond(v.plat)).forEach(v => cont.appendChild(cartesPlat(v.plat, true, v.pers)));
+  if (q || catFiltre || appFiltre) {
+    CATALOGUE.filter(p => correspond(p) && deCat(p) && deApp(p) && !estBanni(p) && !deRealisee(p) && !propositions.some(x => x.id === p.id) && !valides.some(v => v.plat.id === p.id)).forEach(p => cont.appendChild(cartesPlat(p, false)));
+  }
+  if ((q || catFiltre || appFiltre) && cont.children.length === 0) cont.innerHTML = '<p style="color:#888;font-size:.9rem">Aucun plat ne correspond' + (q ? ' à « ' + q + ' »' : '') + (catFiltre && q ? ' dans cette catégorie' : '') + (appFiltre && q ? ' avec cet appareil' : '') + '.</p>';
+  const mp = document.getElementById('menusPlats');
+  mp.innerHTML = '';
+  document.getElementById('menusVides').style.display = menusEngages.length ? 'none' : '';
+  const bm = document.getElementById('badgeMenus');
+  bm.classList.toggle('cache', menusEngages.length === 0);
+  bm.textContent = menusEngages.length;
+  menusEngages.forEach(v => mp.appendChild(cartesPlat(v.plat, true, v.pers, false, true)));
+  const nb = nbTour;
+  document.getElementById('progression').style.width = (N ? (nb / N * 100) : 0) + '%';
+  document.getElementById('compteur').textContent = nb + ' plat(s) validé(s) sur ' + N + (valides.length > nb ? ' — ' + valides.length + ' plat(s) au total dans « Menus selectionnés »' : '');
+  if (nb === N && N > 0) {
+    document.getElementById('resume').classList.remove('cache');
+    genererCourses();
+    let txt = 'SÉLECTION VALIDÉE — ' + nb + ' plats\n';
+    txt += valides.map(v => '- ' + v.plat.nom + ' — ' + v.pers + ' pers. (prep ' + v.plat.p + ' min, cuisson ' + v.plat.c + ' min, total ' + (v.plat.p + v.plat.c) + ' min, appareils : ' + v.plat.app.join(', ') + ')').join('\n');
+    if (ING_BANNIS.length) txt += '\nINGRÉDIENTS À BANNIR DES PROPOSITIONS : ' + ING_BANNIS.join(', ');
+    if (PLATS_BANNIS.length) txt += '\nRECETTES À RETIRER DU CATALOGUE (ids) : ' + PLATS_BANNIS.join(', ');
+    void txt;
+  } else if (!window.__panierValide) {
+    document.getElementById('resume').classList.add('cache');
+  }
+}
+
+function valider(id) {
+  let p = propositions.find(x => x.id === id);
+  if (!p) p = CATALOGUE.find(x => x.id === id);
+  valides.push({ plat: p, pers: p._pers || lirePers() });
+  nbTour++;
+  sauverMenus();
+  propositions = propositions.filter(x => x.id !== id);
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  afficher();
+}
+
+function annulerValidation(id) {
+  valides = valides.filter(v => v.plat.id !== id);
+  nbTour = Math.max(0, nbTour - 1);
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  afficher();
+}
+
+function recetteRealisee(id) {
+  window.__recetteRealiseeEnCours = id;
+  const p = CATALOGUE.find(x => x.id === id);
+  document.getElementById('nomRecetteRealisee').textContent = p ? p.nom : '';
+  document.getElementById('voileRecetteRealisee').style.display = 'flex';
+}
+function fermerRecetteRealisee() {
+  document.getElementById('voileRecetteRealisee').style.display = 'none';
+  window.__recetteRealiseeEnCours = null;
+}
+function recetteBonne() {
+  const id = window.__recetteRealiseeEnCours;
+  fermerRecetteRealisee();
+  if (!id) return;
+  if (!REALISES.includes(id)) REALISES.unshift(id);
+  sauverRealises();
+  menusEngages = menusEngages.filter(v => v.plat.id !== id);
+  sauverMenus();
+  afficher();
+}
+function recettePasBien() {
+  const id = window.__recetteRealiseeEnCours;
+  fermerRecetteRealisee();
+  if (!id) return;
+  if (!PLATS_BANNIS.includes(id)) PLATS_BANNIS.push(id);
+  sauverCle(CLE_PLAT, PLATS_BANNIS); toucherCol('majPlats'); sauverSync();
+  menusEngages = menusEngages.filter(v => v.plat.id !== id);
+  sauverMenus();
+  afficher();
+}
+
+function refuserPlat(id) {
+  refus.add(id);
+  propositions = propositions.filter(x => x.id !== id);
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  if (propositions.length === 0 && valides.length < N) {
+    alert('Tous les plats du catalogue ont été vus ! Vibe en ajoutera de nouveaux.');
+  }
+  afficher();
+}
+
+function chiffrer(id, delta) {
+  const v = valides.find(x => x.plat.id === id);
+  v.pers = Math.min(12, Math.max(1, v.pers + delta));
+  sauverMenus();
+  afficher();
+}
+function setPers(id, val) {
+  const v = valides.find(x => x.plat.id === id);
+  let nv = parseInt(val, 10);
+  if (isNaN(nv) || nv < 1) nv = 2;
+  v.pers = Math.min(12, nv);
+  sauverMenus();
+  afficher();
+}
+function chiffrerProp(id, delta, btn) {
+  const p = propositions.find(x => x.id === id);
+  p._pers = Math.min(12, Math.max(1, (p._pers || lirePers()) + delta));
+  const inp = btn.parentElement.querySelector('input');
+  inp.value = p._pers;
+}
+function setPersProp(id, val) {
+  const p = propositions.find(x => x.id === id);
+  let nv = parseInt(val, 10);
+  if (isNaN(nv) || nv < 1) nv = lirePers();
+  p._pers = Math.min(12, nv);
+}
+
+function reintegrerIng(k) {
+  const i = ING_BANNIS.indexOf(k);
+  if (i >= 0) ING_BANNIS.splice(i, 1);
+  sauverCle(CLE_ING, ING_BANNIS); toucherCol('majIng'); sauverSync();
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  afficher();
+}
+function reintegrerPlat(id) {
+  const i = PLATS_BANNIS.indexOf(id);
+  if (i >= 0) PLATS_BANNIS.splice(i, 1);
+  sauverCle(CLE_PLAT, PLATS_BANNIS); toucherCol('majPlats'); sauverSync();
+  propositions = propositions.concat(tirer(N - nbTour - propositions.length));
+  afficher();
+}
+
+function parseIng(i) {
+  const avecUnite = i.match(/^\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s+(g|kg|cl|ml|c\. à s\.|c\. à c\.)\s+(.+)$/);
+  const conv = (t) => { let q = t.replace(',', '.'); if (q.includes('/')) { const p = q.split('/'); q = parseFloat(p[0]) / parseFloat(p[1]); } return parseFloat(q); };
+  if (avecUnite) return { qty: conv(avecUnite[1]), unit: avecUnite[2], nom: avecUnite[3].trim() };
+  const sansUnite = i.match(/^\s*([0-9]+(?:[.,][0-9]+)?(?:\/[0-9]+)?)\s+(.+)$/);
+  if (sansUnite) return { qty: conv(sansUnite[1]), unit: '', nom: sansUnite[2].trim() || i.trim() };
+  return { qty: null, unit: '', nom: i.trim() };
+}
+
+function normSing(nom) {
+  const t = nom.trim().split(' ');
+  let p = t[0];
+  if (/[a-zà-ÿ]s$/.test(p) && p.length > 3) p = p.slice(0, -1);
+  return [p].concat(t.slice(1)).join(' ');
+}
+function pluralize(nom, q) {
+  if (q <= 1) return nom;
+  const t = nom.trim().split(' ');
+  let p = t[0];
+  if (!/[sx]$/.test(p)) p += 's';
+  return [p].concat(t.slice(1)).join(' ');
+}
+function affQt(q) {
+  if (q < 1 && (q * 2) % 1 === 0) return '1/2';
+  if (Number.isInteger(q)) return String(q);
+  return String(Math.round(q * 10) / 10);
+}
+
+function rayonDe(item) {
+  const t = item.toLowerCase();
+  const a = (mots) => mots.some(m => t.includes(m));
+  if (a(['cabillaud','colin','saumon','truite','dorade','merlu','lotte','maquereau','sardine','crevette','moule','calamar','poisson'])) return '🐟 Poissonnerie';
+  if (a(['poulet','dinde','pintade','bœuf','boeuf','porc','veau','agneau','filet mignon','steak','côtelette','escalope','haché','rôti','émincé','cuisses','viande'])) return '🍖 Boucherie & volaille';
+  if (a(['crème','lait','feta','chèvre','emmental','beurre','œuf','tofu','tempeh','seitan'])) return '🧀 Crèmerie & œufs';
+  if (a(['riz','pâtes','quinoa','boulgour','konjac','lentille','pois chiche','haricot','flageolet','pois cassé','chapelure','coco','soja','nuoc','moutarde','curcuma','cumin','curry','paprika','provence','sésame','concassée','pain'])) return '🫘 Épicerie';
+  return '🥦 Fruits & légumes';
+}
+
+function genererCourses() {
+  const map = new Map();
+  valides.forEach(v => {
+    const k = v.pers / 2;
+    v.plat.ing.forEach(i => {
+      const d = parseIng(i);
+      const cle = (d.unit || '') + '|' + normSing(d.nom);
+      if (!map.has(cle)) map.set(cle, { unit: d.unit, nom: d.nom, qty: 0, fixe: false });
+      const e = map.get(cle);
+      if (d.qty === null) e.fixe = true; else e.qty += d.qty * k;
+    });
+  });
+  const lignes = [...map.values()].sort((a, b) => a.nom.localeCompare(b.nom)).map(e => {
+    if (e.fixe || !e.qty) return e.nom;
+    if (!e.unit) return affQt(e.qty) + ' ' + pluralize(normSing(e.nom), e.qty);
+    let q = e.qty;
+    let u = e.unit;
+    if (u === 'g' && q >= 1000) { q = Math.round(q / 100) / 10; u = 'kg'; }
+    else if (u === 'g' && q >= 20) q = Math.round(q / 5) * 5;
+    else if (u === 'g') q = Math.round(q * 10) / 10;
+    if (u === 'cl' && q >= 20) q = Math.round(q);
+    else if (u === 'cl') q = Math.round(q * 10) / 10;
+    return affQt(q) + ' ' + u + ' ' + e.nom;
+  });
+  window.__courses = lignes;
+  window.__stock = {};
+  window.__panierValide = false;
+  const rayons = {};
+  lignes.forEach((l, idx) => { const r = rayonDe(l); (rayons[r] = rayons[r] || []).push([idx, l]); });
+  window.__rayons = rayons;
+  const ordre = ['🐟 Poissonnerie','🍖 Boucherie & volaille','🥦 Fruits & légumes','🧀 Crèmerie & œufs','🫘 Épicerie'];
+  const cont = document.getElementById('courses');
+  let out = '<h4>🛒 Panier proposé par rayon — cochez ce que vous avez déjà à la maison</h4>';
+  ordre.filter(r => rayons[r]).forEach(r => {
+    out += '<div class="rayon"><b>' + r + '</b><ul class="listeCourses">';
+    out += rayons[r].map(p2 => '<li id="li-' + p2[0] + '"><label><input type="checkbox" onchange="toggleStock(' + p2[0] + ')"> ' + p2[1] + '</label></li>').join('');
+    out += '</ul></div>';
+  });
+  out += '<p id="etatStock" style="font-size:.9rem;color:#555">Cochez les articles que vous avez déjà : ils seront retirés du panier.</p>';
+  out += '<button class="btn" onclick="validerPanier()">✓ Valider le panier</button>';
+  out += '<div id="finalCourses" class="cache"><p><b>✅ Panier validé !</b> <span id="resumePanier"></span></p><button class="copier" onclick="copierTexte(coursesTexte())">📋 Copier la liste</button> <button class="copier" onclick="imprimerCourses()">🖨️ Imprimer</button> <button class="btn" style="font-size:.9rem" onclick="envoyerBring()">📤 Envoyer vers Bring!</button> <button class="copier" onclick="configurerBring()" title="Changer le compte Bring!">⚙️</button></div>';
+  cont.innerHTML = out;
+}
+
+function toggleStock(idx) {
+  window.__stock[idx] = !window.__stock[idx];
+  const li = document.getElementById('li-' + idx);
+  if (li) li.style.textDecoration = window.__stock[idx] ? 'line-through' : '';
+  const nb = Object.keys(window.__stock).filter(k => window.__stock[k]).length;
+  const p = document.getElementById('etatStock');
+  if (p) p.textContent = nb + ' article(s) déjà en stock sur ' + window.__courses.length + ' — ils seront retirés du panier.';
+}
+
+function validerPanier() {
+  const final = (window.__courses || []).filter((l, idx) => !window.__stock[idx]);
+  window.__coursesFinal = final;
+  window.__panierValide = true;
+  valides.forEach(v => menusEngages.push(v));
+  sauverMenus();
+  valides = [];
+  nbTour = 0;
+  propositions = [];
+  document.getElementById('finalCourses').classList.remove('cache');
+  document.getElementById('resumePanier').textContent = final.length + ' article(s) à acheter — vous pouvez les envoyer vers Bring!, imprimer ou copier.';
+  afficher();
+}
+
+const BRING_TOKEN = 'COJFr2QMcnW9tjnCCdO2iWf9bv6ulWPlGckg4/zwpNscIBoBGXFpFce/OWsR+7oFqkswFX1cyqXqDBjcy5t3SCD0qLCM1dTZKCFEFGDOCTYPEl0GTLWmtbBBX9O8ksWLw==';
+function ouvrirReglages() {
+  document.getElementById('regSync').value = localStorage.getItem('syncCode') || '';
+  document.getElementById('regRelais').value = localStorage.getItem('bringRelais') || '';
+  document.getElementById('regEmail').value = localStorage.getItem('bringEmail') || '';
+  document.getElementById('regPass').value = localStorage.getItem('bringPass') || '';
+  document.getElementById('regListe').value = localStorage.getItem('bringListe') || '';
+  document.getElementById('voileReglages').classList.add('ouvert');
+}
+function fermerReglages() { document.getElementById('voileReglages').classList.remove('ouvert'); }
+function sauverReglages() {
+  localStorage.setItem('syncCode', document.getElementById('regSync').value.trim());
+  localStorage.setItem('bringRelais', document.getElementById('regRelais').value.trim());
+  localStorage.setItem('bringEmail', document.getElementById('regEmail').value.trim());
+  localStorage.setItem('bringPass', document.getElementById('regPass').value);
+  localStorage.setItem('bringListe', document.getElementById('regListe').value.trim());
+  fermerReglages();
+  alert('Paramètres enregistrés.');
+  chargementSync(true);
+}
+function configurerBring() { ouvrirReglages(); }
+function articlesDeLignes(lignes) {
+  return lignes.map(ligne => {
+    const m = ligne.match(/^([0-9.,\/]+\s*(?:g|kg|cl|ml|c\. à s\.|c\. à c\.)?)\s+(.*)$/);
+    return m ? { itemId: m[2], spec: m[1].trim() } : { itemId: ligne, spec: '' };
+  });
+}
+
+function formateLigne(e) {
+  if (e.fixe || !e.qty) return e.nom;
+  if (!e.unit) return affQt(e.qty) + ' ' + pluralize(normSing(e.nom), e.qty);
+  let q = e.qty;
+  let u = e.unit;
+  if (u === 'g' && q >= 1000) { q = Math.round(q / 100) / 10; u = 'kg'; }
+  else if (u === 'g' && q >= 20) q = Math.round(q / 5) * 5;
+  else if (u === 'g') q = Math.round(q * 10) / 10;
+  if (u === 'cl' && q >= 20) q = Math.round(q);
+  else if (u === 'cl') q = Math.round(q * 10) / 10;
+  return affQt(q) + ' ' + u + ' ' + e.nom;
+}
+
+function lignesRecette(plat, pers) {
+  const k = pers / 2;
+  const map = new Map();
+  plat.ing.forEach(i => {
+    const d = parseIng(i);
+    const cle = (d.unit || '') + '|' + normSing(d.nom);
+    if (!map.has(cle)) map.set(cle, { unit: d.unit, nom: d.nom, qty: 0, fixe: false });
+    const e = map.get(cle);
+    if (d.qty === null) e.fixe = true; else e.qty += d.qty * k;
+  });
+  return [...map.values()].map(formateLigne);
+}
+
+async function envoyerArticlesBring(articles) {
+  const relais = localStorage.getItem('bringRelais');
+  if (!relais) { alert('Configurez d\u2019abord le relais Bring! avec le bouton ⚙️ (URL du Cloudflare Worker, email et mot de passe).'); return false; }
+  const email = localStorage.getItem('bringEmail');
+  const pass = localStorage.getItem('bringPass');
+  if (!email || !pass) { configurerBring(); return false; }
+  try {
+    const r = await fetch(relais.replace(/\/$/, '') + '/bring', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, pass: pass, listName: localStorage.getItem('bringListe') || '', items: articles })
+    });
+    const rep = await r.json();
+    if (!rep.ok) throw new Error(rep.error || ('erreur ' + r.status));
+    localStorage.setItem('bringListe', rep.liste);
+    alert('✅ ' + rep.envoyes + ' article(s) envoyés dans Bring! (liste « ' + rep.liste + ' »).');
+    return true;
+  } catch (err) {
+    alert('Envoi vers Bring! impossible : ' + err.message + '\nLa liste est copiée, vous pouvez la saisir manuellement.');
+    copierTexte(articles.map(a => (a.spec ? a.spec + ' ' : '') + a.itemId).join('\n'));
+    return false;
+  }
+}
+
+async function envoyerRecetteBring(id) {
+  const m = menusEngages.find(v => v.plat.id === id);
+  if (!m) return;
+  await envoyerArticlesBring(articlesDeLignes(lignesRecette(m.plat, m.pers)));
+}
+
+async function envoyerBring() {
+  if (!window.__panierValide) { alert('Validez d\u2019abord le panier.'); return; }
+  await envoyerArticlesBring(articlesDeLignes(window.__coursesFinal || []));
+}
+
+async function sauverSync() {
+  const code = localStorage.getItem('syncCode');
+  const relais = localStorage.getItem('bringRelais');
+  if (!code || !relais) return 'sansConfig';
+  if (!FAVORIS.length && !ING_BANNIS.length && !PLATS_BANNIS.length && !menusEngages.length && !REALISES.length) return 'vide';
+  try {
+    const maj = (cle, nonVide) => { const v = Number(localStorage.getItem(cle) || 0); return v || (nonVide ? Date.now() : 0); };
+    const data = {
+      favoris: FAVORIS, ingBannis: ING_BANNIS, platsBannis: PLATS_BANNIS,
+      menus: menusEngages.map(v => v.plat.id + ':' + v.pers),
+      extras: chargerCle(CLE_EXTRA),
+      realises: REALISES,
+      majFavoris: maj('majFavoris', FAVORIS.length), majIng: maj('majIng', ING_BANNIS.length), majPlats: maj('majPlats', PLATS_BANNIS.length),
+      majMenus: maj('majMenus', menusEngages.length), majExtras: maj('majExtras', (chargerCle(CLE_EXTRA) || []).length), majRealises: maj('majRealises', REALISES.length),
+      maj: Date.now()
+    };
+    await fetch(relais.replace(/\/$/, '') + '/sync/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, data: data })
+    });
+    localStorage.setItem('majSync', String(data.maj));
+    return 'ok';
+  } catch (e) { return 'erreur'; }
+}
+
+function appliquerSync(d) {
+  const loc = c => Number(localStorage.getItem(c) || 0);
+  if ((d.majFavoris || 0) > loc('majFavoris')) { FAVORIS = Array.isArray(d.favoris) ? d.favoris : []; sauverCle(CLE_FAV, FAVORIS); localStorage.setItem('majFavoris', String(d.majFavoris || 0)); }
+  if ((d.majIng || 0) > loc('majIng')) { ING_BANNIS = Array.isArray(d.ingBannis) ? d.ingBannis : []; sauverCle(CLE_ING, ING_BANNIS); localStorage.setItem('majIng', String(d.majIng || 0)); }
+  if ((d.majPlats || 0) > loc('majPlats')) { PLATS_BANNIS = Array.isArray(d.platsBannis) ? d.platsBannis : []; sauverCle(CLE_PLAT, PLATS_BANNIS); localStorage.setItem('majPlats', String(d.majPlats || 0)); }
+  if ((d.majMenus || 0) > loc('majMenus')) { sauverCle(CLE_MENUS, Array.isArray(d.menus) ? d.menus : []); menusEngages = chargerMenus(); localStorage.setItem('majMenus', String(d.majMenus || 0)); }
+  if ((d.majRealises || 0) > loc('majRealises')) { REALISES = Array.isArray(d.realises) ? d.realises : []; sauverCle(CLE_REALISES, REALISES); localStorage.setItem('majRealises', String(d.majRealises || 0)); }
+  if ((d.majExtras || 0) > loc('majExtras')) {
+    const u = [...new Set([...(chargerCle(CLE_EXTRA) || []), ...(Array.isArray(d.extras) ? d.extras : [])])];
+    sauverCle(CLE_EXTRA, u);
+    u.forEach(id => { const rr = RESERVE.find(x => x.id === id); if (rr && !CATALOGUE.some(c => c.id === id)) CATALOGUE.push(rr); });
+    localStorage.setItem('majExtras', String(d.majExtras || 0));
+  }
+  localStorage.setItem('majSync', String(d.maj || 0));
+}
+
+function adopterLegacy(d) {
+  FAVORIS = Array.isArray(d.favoris) ? d.favoris : []; sauverCle(CLE_FAV, FAVORIS);
+  ING_BANNIS = Array.isArray(d.ingBannis) ? d.ingBannis : []; sauverCle(CLE_ING, ING_BANNIS);
+  PLATS_BANNIS = Array.isArray(d.platsBannis) ? d.platsBannis : []; sauverCle(CLE_PLAT, PLATS_BANNIS);
+  sauverCle(CLE_MENUS, Array.isArray(d.menus) ? d.menus : []); menusEngages = chargerMenus();
+  ['majFavoris', 'majIng', 'majPlats', 'majMenus', 'majExtras'].forEach(c => localStorage.setItem(c, String(d.maj || 0)));
+  localStorage.setItem('majSync', String(d.maj || 0));
+}
+
+function configurerSync() { ouvrirReglages(); }
+
+async function chargementSync(verbeux) {
+  const code = localStorage.getItem('syncCode');
+  const relais = localStorage.getItem('bringRelais');
+  if (!code || !relais) return;
+  try {
+    const r = await fetch(relais.replace(/\/$/, '') + '/sync/load', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    });
+    const rep = await r.json();
+    if (!rep.ok) {
+      if (verbeux) alert('Synchronisation impossible : 
