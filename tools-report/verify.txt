@@ -1,7 +1,9 @@
-ECHEC: v2.47=3
 depart len=64701 v2.47=3
 renommages ok
 star retiree de actions
 star inseree pres du nom
 css ajoute=true
-ECHEC SCRIPT: v2.47=3
+syntaxe script = OK
+final len=65066 v2.48=4
+fin html=true
+choisir=2 paspour=2 starPresNom=true
