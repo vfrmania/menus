@@ -100,11 +100,17 @@
   .tag.actif { background:var(--green); color:#fff; }
   @media (max-width:900px) { .actions { flex-direction:row; flex-wrap:wrap; justify-content:flex-start; justify-self:start; width:100%; } }
   @media (max-width:600px) { .plat { grid-template-columns:1fr; } .illus { width:64px; height:64px; font-size:2.2rem; justify-self:center; } .actions { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; justify-content:flex-start; justify-self:start; width:auto; max-width:60%; gap:.4rem; } .valider,.refuser { width:auto; flex:0 0 auto; white-space:normal; font-size:.85rem; padding:.4rem .7rem; } .detail { grid-column:1 / -1; } }
+
+  .aideIcone { display:none; }
+  @media (max-width:600px) {
+    .aideEtape { display:none; }
+    .aideIcone { display:inline-block; width:1.25rem; height:1.25rem; line-height:1.2rem; text-align:center; border:1.5px solid var(--green); border-radius:50%; color:var(--green); font-weight:700; font-size:.8rem; cursor:pointer; vertical-align:middle; margin-left:.15rem; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.44</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.45</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -129,7 +135,7 @@
         <button class="onglet" style="border:none;background:none;font-size:1.1rem" onclick="configurerSync()" title="Synchronisation multi-navigateurs">☁️</button>
       </div>
       <div id="panneauSelection" class="cache">
-      <p><b>Étape 1 :</b> Configurez votre semaine, puis lancez les propositions.</p>
+      <p><b>Étape 1 :</b><span class="aideEtape"> Configurez votre semaine, puis lancez les propositions.</span><span class="aideIcone" onclick="voirAideEtape(this)" title="Aide">?</span></p>
       <div class="config">
         <div>
           <label for="nbPlats">Nombre de plats</label>
@@ -144,7 +150,7 @@
         </div>
       </div>
       <div id="zonePlats" class="cache">
-          <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. <span title="Logo santé sur chaque carte">💚 <b>Équilibré</b></span> = valeurs par personne conformes aux repères OMS rapportés au repas et resserrés (sel ≤ 1 g soit OMS < 5 g/jour, graisses saturées ≤ 4 g soit OMS ≤ 10 % de l'apport énergétique, glucides ≤ 50 g pour l'index glycémique bas) ; 🤍 <b>À limiter</b> = au moins un repère dépassé (détail au survol).</p>
+          <p><b>Étape 2 :</b><span class="aideEtape"> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. <span title="Logo santé sur chaque carte">💚 <b>Équilibré</b></span> = valeurs par personne conformes aux repères OMS rapportés au repas et resserrés (sel ≤ 1 g soit OMS < 5 g/jour, graisses saturées ≤ 4 g soit OMS ≤ 10 % de l'apport énergétique, glucides ≤ 50 g pour l'index glycémique bas) ; 🤍 <b>À limiter</b> = au moins un repère dépassé (détail au survol).</span><span class="aideIcone" onclick="voirAideEtape(this)" title="Aide">?</span></p>
           <div class="recherche" style="margin:.6rem 0"><input type="text" id="recherche" placeholder="🔎 Rechercher (nom, description, ingrédient) — plusieurs mots possibles, accents ignorés…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="afficher()" title="Lancer la recherche">Rechercher</button> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">➕ Ajouter des recettes à la base</button></div>
                     <div id="appareilsFiltre" style="margin:.2rem 0 .6rem;font-size:.95rem"><b>🍳 Nos appareils :</b> <span class="tag" data-app="induction" onclick="filtrerApp('induction')" title="Filtrer les recettes utilisant les plaques induction">Plaques induction</span><span class="tag" data-app="four" onclick="filtrerApp('four')" title="Filtrer les recettes utilisant les fours combinés">2 fours combinés micro-ondes</span><span class="tag" data-app="vapeur" onclick="filtrerApp('vapeur')" title="Filtrer les recettes utilisant la cuisson vapeur">Cuisson vapeur</span><span class="tag" data-app="cookeo" onclick="filtrerApp('cookeo')" title="Filtrer les recettes utilisant le Cookeo">Cookeo</span><span class="tag" data-app="actifry" onclick="filtrerApp('actifry')" title="Filtrer les recettes utilisant l Actifry">Actifry</span><span class="tag" data-app="barbecue" onclick="filtrerApp('barbecue')" title="Filtrer les recettes utilisant le barbecue">Barbecue</span><span class="tag" data-app="riz" onclick="filtrerApp('riz')" title="Filtrer les recettes utilisant le cuiseur à riz">Cuiseur à riz</span><span class="tag" data-app="blender" onclick="filtrerApp('blender')" title="Filtrer les recettes utilisant le blender">Blender</span><span class="tag" data-app="mixeur" onclick="filtrerApp('mixeur')" title="Filtrer les recettes utilisant le mixeur plongeant">Mixeur plongeant</span><span class="tag" data-app="hachoir" onclick="filtrerApp('hachoir')" title="Filtrer les recettes utilisant le hachoir">Hachoir</span> <span class="tag" data-app="sanscuisson" onclick="filtrerApp('sanscuisson')" title="Filtrer les recettes sans cuisson">Sans cuisson</span></div>
           <div id="filtresCat" style="margin:.2rem 0 .4rem"><button class="chipCat" data-cat="" onclick="filtrerCat('')">Tous</button> <button class="chipCat" data-cat="Poisson" onclick="filtrerCat('Poisson')">🐟 Poisson</button> <button class="chipCat" data-cat="Volaille" onclick="filtrerCat('Volaille')">🍗 Volaille</button> <button class="chipCat" data-cat="Viande" onclick="filtrerCat('Viande')">🥩 Viande</button> <button class="chipCat" data-cat="Œufs" onclick="filtrerCat('Œufs')">🥚 Œufs</button> <button class="chipCat" data-cat="Légumineuses" onclick="filtrerCat('Légumineuses')">🫘 Légumineuses</button> <button class="chipCat" data-cat="Soupe" onclick="filtrerCat('Soupe')">🍲 Soupe</button> <button class="chipCat" data-cat="Végétarien" onclick="filtrerCat('Végétarien')">🥗 Végétarien</button> <button class="chipCat" data-cat="🌍 Monde" onclick="filtrerCat('🌍 Monde')">🌍 Monde</button> <button class="chipCat" data-cat="Classiques français" onclick="filtrerCat('Classiques français')">🇫🇷 Classiques</button> <button class="chipCat" data-cat="Nord-Picardie-Belgique" onclick="filtrerCat('Nord-Picardie-Belgique')">🍻 Nord</button> <button class="chipCat" id="chipRealisees" onclick="basculerRealisees()" title="Masquer ou réafficher les recettes déjà réalisées">🔁 Masquer déjà réalisées</button></div>
@@ -209,8 +215,8 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.44';
-const NOUVEAUTES = 'La section Nos appareils demenage juste sous la barre de recherche (onglet Selection, etape 2) : cliquez sur une bulle pour filtrer par appareil. Nouveau filtre Sans cuisson (recettes sans cuisson) et suppression des bulles inutilisees : trancheuse, rape electrique, refrigerateur, congelateur.';
+const VERSION = 'v2.45';
+const NOUVEAUTES = 'Sur smartphone, les textes des etapes sont reduits a Etape 1 : et Etape 2 :, le detail reste disponible dans la popup ? placee juste apres.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -326,6 +332,10 @@ function filtrerApp(v) {
   document.getElementById('zonePlats').classList.remove('cache');
   if (!propositions.length && !N) CATALOGUE.filter(p => deApp(p) && !estBanni(p)).slice(0, 12).forEach(p => propositions.push(p));
   afficher();
+}
+function voirAideEtape(el) {
+  const a = el.closest('p').querySelector('.aideEtape');
+  if (a) alert(a.textContent.replace(/\s+/g, ' ').trim());
 }
 function deApp(p) { return !appFiltre || (appFiltre === 'sanscuisson' ? p.mode === 'Sans cuisson' : APP_MAP[appFiltre].some(a => p.app.includes(a))); }
 
