@@ -1,0 +1,12 @@
+depart len=63586 v2.43=2
+syntaxe script = OK
+final len=63592
+v2.44=2
+appareilsFiltre present=true
+ancien h2 appareils absent=true
+bulles inutilisees restantes=0000
+deApp sanscuisson present=true
+recettes Sans cuisson dans plats.js=53
+fin html=true
+apercu bloc=
+                    <div id="appareilsFiltre" style="margin:.2rem 0 .6rem;font-size:.95rem"><b>🍳 Nos appareils :</b> <span class="tag" data-app="induction" onclick="filtrerApp('induction')" title="Filtrer les recettes utilisant les plaques induction">Plaques induction</span><span class="tag" data-app="four" onclick="filtrerApp('four')" title="Filtrer les recettes utilisant les fours combinés">2 fours combinés micro-ondes</sp

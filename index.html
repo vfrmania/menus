@@ -104,7 +104,7 @@
 </head>
 <body>
 <header>
-  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.43</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
+  <h1>🥗 Nos Repas Équilibrés <span class="version">v2.44</span><span id="badgeNouveau" class="badgeNew cache" onclick="voirNouveautes()" title="Voir les nouveautés">✨ Nouveau !</span> <button onclick="ouvrirReglages()" title="Paramètres : synchronisation et connexion Bring!" style="background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;vertical-align:middle;margin-left:.4rem">⚙️</button></h1>
   <p>Patricia &amp; Mickael — variés, rapides et adaptés à une alimentation à index glycémique bas</p>
 </header>
 <main>
@@ -117,10 +117,7 @@
       <div class="card"><h3>🧂 Limité</h3><ol><li>Zéro sucre ajouté</li><li>Sel réduit</li><li>Peu de graisses saturées</li></ol></div>
       <div class="card"><h3>🌍 Varié</h3><ol><li>Cuisines du monde</li><li>Saisonnalité</li><li>Protéines variées</li></ol></div>
     </details>
-    <h2>🍳 Nos appareils</h2>
-    <p>
-      <span class="tag" data-app="induction" onclick="filtrerApp('induction')" title="Filtrer les recettes utilisant les plaques induction">Plaques induction</span><span class="tag" data-app="four" onclick="filtrerApp('four')" title="Filtrer les recettes utilisant les fours combinés">2 fours combinés micro-ondes</span><span class="tag" data-app="vapeur" onclick="filtrerApp('vapeur')" title="Filtrer les recettes utilisant la cuisson vapeur">Cuisson vapeur</span><span class="tag" data-app="cookeo" onclick="filtrerApp('cookeo')" title="Filtrer les recettes utilisant le Cookeo">Cookeo</span><span class="tag" data-app="actifry" onclick="filtrerApp('actifry')" title="Filtrer les recettes utilisant l Actifry">Actifry</span><span class="tag" data-app="barbecue" onclick="filtrerApp('barbecue')" title="Filtrer les recettes utilisant le barbecue">Barbecue</span><span class="tag" data-app="riz" onclick="filtrerApp('riz')" title="Filtrer les recettes utilisant le cuiseur à riz">Cuiseur à riz</span><span class="tag" data-app="blender" onclick="filtrerApp('blender')" title="Filtrer les recettes utilisant le blender">Blender</span><span class="tag" data-app="mixeur" onclick="filtrerApp('mixeur')" title="Filtrer les recettes utilisant le mixeur plongeant">Mixeur plongeant</span><span class="tag" data-app="hachoir" onclick="filtrerApp('hachoir')" title="Filtrer les recettes utilisant le hachoir">Hachoir</span><span class="tag">Trancheuse</span><span class="tag">Râpe électrique</span><span class="tag">Grand réfrigérateur</span><span class="tag">Congélateur</span>
-    </p>
+
   </section>
 
   <section>
@@ -149,6 +146,7 @@
       <div id="zonePlats" class="cache">
           <p><b>Étape 2 :</b> Validez ou refusez chaque plat (les refus sont remplacés). Cliquez sur un plat pour dérouler ses ingrédients, valeurs nutritives et sa <b>recette complète</b> : cliquez sur un ingrédient pour le <b>bannir</b>, ou utilisez « ne plus proposer » pour écarter définitivement une recette. <span title="Logo santé sur chaque carte">💚 <b>Équilibré</b></span> = valeurs par personne conformes aux repères OMS rapportés au repas et resserrés (sel ≤ 1 g soit OMS < 5 g/jour, graisses saturées ≤ 4 g soit OMS ≤ 10 % de l'apport énergétique, glucides ≤ 50 g pour l'index glycémique bas) ; 🤍 <b>À limiter</b> = au moins un repère dépassé (détail au survol).</p>
           <div class="recherche" style="margin:.6rem 0"><input type="text" id="recherche" placeholder="🔎 Rechercher (nom, description, ingrédient) — plusieurs mots possibles, accents ignorés…" oninput="afficher()"> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="afficher()" title="Lancer la recherche">Rechercher</button> <button class="btn" style="font-size:.85rem;padding:.5rem 1rem" onclick="demanderRecettes()">➕ Ajouter des recettes à la base</button></div>
+                    <div id="appareilsFiltre" style="margin:.2rem 0 .6rem;font-size:.95rem"><b>🍳 Nos appareils :</b> <span class="tag" data-app="induction" onclick="filtrerApp('induction')" title="Filtrer les recettes utilisant les plaques induction">Plaques induction</span><span class="tag" data-app="four" onclick="filtrerApp('four')" title="Filtrer les recettes utilisant les fours combinés">2 fours combinés micro-ondes</span><span class="tag" data-app="vapeur" onclick="filtrerApp('vapeur')" title="Filtrer les recettes utilisant la cuisson vapeur">Cuisson vapeur</span><span class="tag" data-app="cookeo" onclick="filtrerApp('cookeo')" title="Filtrer les recettes utilisant le Cookeo">Cookeo</span><span class="tag" data-app="actifry" onclick="filtrerApp('actifry')" title="Filtrer les recettes utilisant l Actifry">Actifry</span><span class="tag" data-app="barbecue" onclick="filtrerApp('barbecue')" title="Filtrer les recettes utilisant le barbecue">Barbecue</span><span class="tag" data-app="riz" onclick="filtrerApp('riz')" title="Filtrer les recettes utilisant le cuiseur à riz">Cuiseur à riz</span><span class="tag" data-app="blender" onclick="filtrerApp('blender')" title="Filtrer les recettes utilisant le blender">Blender</span><span class="tag" data-app="mixeur" onclick="filtrerApp('mixeur')" title="Filtrer les recettes utilisant le mixeur plongeant">Mixeur plongeant</span><span class="tag" data-app="hachoir" onclick="filtrerApp('hachoir')" title="Filtrer les recettes utilisant le hachoir">Hachoir</span> <span class="tag" data-app="sanscuisson" onclick="filtrerApp('sanscuisson')" title="Filtrer les recettes sans cuisson">Sans cuisson</span></div>
           <div id="filtresCat" style="margin:.2rem 0 .4rem"><button class="chipCat" data-cat="" onclick="filtrerCat('')">Tous</button> <button class="chipCat" data-cat="Poisson" onclick="filtrerCat('Poisson')">🐟 Poisson</button> <button class="chipCat" data-cat="Volaille" onclick="filtrerCat('Volaille')">🍗 Volaille</button> <button class="chipCat" data-cat="Viande" onclick="filtrerCat('Viande')">🥩 Viande</button> <button class="chipCat" data-cat="Œufs" onclick="filtrerCat('Œufs')">🥚 Œufs</button> <button class="chipCat" data-cat="Légumineuses" onclick="filtrerCat('Légumineuses')">🫘 Légumineuses</button> <button class="chipCat" data-cat="Soupe" onclick="filtrerCat('Soupe')">🍲 Soupe</button> <button class="chipCat" data-cat="Végétarien" onclick="filtrerCat('Végétarien')">🥗 Végétarien</button> <button class="chipCat" data-cat="🌍 Monde" onclick="filtrerCat('🌍 Monde')">🌍 Monde</button> <button class="chipCat" data-cat="Classiques français" onclick="filtrerCat('Classiques français')">🇫🇷 Classiques</button> <button class="chipCat" data-cat="Nord-Picardie-Belgique" onclick="filtrerCat('Nord-Picardie-Belgique')">🍻 Nord</button> <button class="chipCat" id="chipRealisees" onclick="basculerRealisees()" title="Masquer ou réafficher les recettes déjà réalisées">🔁 Masquer déjà réalisées</button></div>
           <div class="barre"><div id="progression" style="width:0%"></div></div>
           <p id="compteur" style="font-size:.9rem;color:#555"></p>
@@ -211,8 +209,8 @@
   </div>
 </div>
 <script>
-const VERSION = 'v2.43';
-const NOUVEAUTES = '200 nouvelles recettes ajoutees a la reserve : dahl de lentilles, boulettes haricots rouges, chili vegetal, falafels, shakshuka, frittata, bisque de crevettes, gaspacho, minestrone, potage crecy, veloutes et soupes thai, couscous de veau, sanglier en daube, souris d agneau, moussaka legere, terrine de canard, pizzas patate de chou-fleur... Reserve enrichie via le bouton Ajouter des recettes a la base.';
+const VERSION = 'v2.44';
+const NOUVEAUTES = 'La section Nos appareils demenage juste sous la barre de recherche (onglet Selection, etape 2) : cliquez sur une bulle pour filtrer par appareil. Nouveau filtre Sans cuisson (recettes sans cuisson) et suppression des bulles inutilisees : trancheuse, rape electrique, refrigerateur, congelateur.';
 function voirNouveautes() {
   alert(NOUVEAUTES);
   localStorage.setItem('menusVersion', VERSION);
@@ -329,7 +327,7 @@ function filtrerApp(v) {
   if (!propositions.length && !N) CATALOGUE.filter(p => deApp(p) && !estBanni(p)).slice(0, 12).forEach(p => propositions.push(p));
   afficher();
 }
-function deApp(p) { return !appFiltre || APP_MAP[appFiltre].some(a => p.app.includes(a)); }
+function deApp(p) { return !appFiltre || (appFiltre === 'sanscuisson' ? p.mode === 'Sans cuisson' : APP_MAP[appFiltre].some(a => p.app.includes(a))); }
 
 function lirePers() {
   let v = parseInt(document.getElementById('nbPers').value, 10);
