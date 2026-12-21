@@ -1,4 +1,12 @@
-on adopterLegacy(d) {
+(CLE_EXTRA) || []), ...(Array.isArray(d.extras) ? d.extras : [])])];
+    sauverCle(CLE_EXTRA, u);
+    u.forEach(id => { const rr = RESERVE.find(x => x.id === id); if (rr && !CATALOGUE.some(c => c.id === id)) CATALOGUE.push(rr); });
+    localStorage.setItem('majExtras', String(d.majExtras || 0));
+  }
+  localStorage.setItem('majSync', String(d.maj || 0));
+}
+
+function adopterLegacy(d) {
   FAVORIS = Array.isArray(d.favoris) ? d.favoris : []; sauverCle(CLE_FAV, FAVORIS);
   ING_BANNIS = Array.isArray(d.ingBannis) ? d.ingBannis : []; sauverCle(CLE_ING, ING_BANNIS);
   PLATS_BANNIS = Array.isArray(d.platsBannis) ? d.platsBannis : []; sauverCle(CLE_PLAT, PLATS_BANNIS);

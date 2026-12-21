@@ -1,4 +1,10 @@
-(p); });
+;
+}
+
+function tirer(nb) {
+  const dispo = CATALOGUE.filter(p => !refus.has(p.id) && !estBanni(p) && !deRealisee(p) && !valides.some(v => v.plat.id === p.id) && !propositions.some(q => q.id === p.id));
+  const tickets = [];
+  dispo.forEach(p => { const w = FAVORIS.includes(p.id) ? 3 : 1; for (let i = 0; i < w; i++) tickets.push(p); });
   const melange = tickets.sort(() => Math.random() - 0.5);
   const cats = new Set();
   const choisis = [];
@@ -32,7 +38,7 @@ function cartesPlat(p, estValide, pers, detailOuvert, realise) {
   let total = p.p + p.c;
   let html = '<div class="illus">' + (p.emoji || '🍽️') + '</div>';
   html += '<div class="titreZone" onclick="toggleDetail(this)">';
-  html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b><small>' + p.desc + '</small>';
+  html += '<div class="titre"><b>' + (estValide ? '✓ ' : '') + p.nom + '</b> <button class="star' + (FAVORIS.includes(p.id) ? ' actif' : '') + '" onclick="event.stopPropagation();toggleFavori(' + p.id + ')" title="' + (FAVORIS.includes(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris : proposé plus fréquemment') + '">' + (FAVORIS.includes(p.id) ? '⭐' : '☆') + '</button><small>' + p.desc + '</small>';
   html += '<div class="plages">';
   html += '<div class="item"><span title="préparation">🔪 ' + p.p + ' min</span> <span title="cuisson">🔥 ' + p.c + ' min</span> <span class="total" title="temps total">⏱️ ' + total + ' min</span></div>';
   html += saisonHTML(p);
@@ -43,15 +49,14 @@ function cartesPlat(p, estValide, pers, detailOuvert, realise) {
   html += '<div style="margin-top:.3rem"><span class="lienDetail">Recette et ingrédients ▾</span></div>';
   html += '</div></div>';
   html += '<div class="actions">';
-  html += '<button class="star' + (FAVORIS.includes(p.id) ? ' actif' : '') + '" onclick="toggleFavori(' + p.id + ')" title="' + (FAVORIS.includes(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris : proposé plus fréquemment') + '">' + (FAVORIS.includes(p.id) ? '⭐' : '☆') + '</button>';
   if (estValide) {
     html += '<div class="pers">👥 <button onclick="chiffrer(' + p.id + ',-1)">−</button><input type="number" min="1" max="12" value="' + pers + '" onchange="setPers(' + p.id + ',this.value)"><button onclick="chiffrer(' + p.id + ',1)">+</button> pers.</div>';
     html += realise
       ? '<button class="valider" onclick="envoyerRecetteBring(' + p.id + ')" title="Envoyer les ingrédients de cette recette vers Bring!">📤 Bring!</button> <button class="refuser" onclick="recetteRealisee(' + p.id + ')" title="Retire ce plat des Menus selectionnés">✅ Recette réalisée</button>'
       : '<button class="refuser" onclick="annulerValidation(' + p.id + ')">✕ Annuler</button>';
   } else {
-    html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Valider</button>';
-    html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Refuser</button>';
+    html += '<button class="valider" onclick="valider(' + p.id + ')">✓ Choisir cette recette</button>';
+    html += '<button class="refuser" onclick="refuserPlat(' + p.id + ')">✕ Pas pour cette fois</button>';
   }
   html += '</div>';
   html += '<div class="detail' + (detailOuvert ? '' : ' cache') + '" id="det' + p.id + (realise ? 'm' : '') + '">' + detailHTML(p, !!realise).replace('<div class="detail">', '').replace(/<\/div>$/, '') + '</div>';
@@ -496,12 +501,4 @@ function appliquerSync(d) {
   if ((d.majMenus || 0) > loc('majMenus')) { sauverCle(CLE_MENUS, Array.isArray(d.menus) ? d.menus : []); menusEngages = chargerMenus(); localStorage.setItem('majMenus', String(d.majMenus || 0)); }
   if ((d.majRealises || 0) > loc('majRealises')) { REALISES = Array.isArray(d.realises) ? d.realises : []; sauverCle(CLE_REALISES, REALISES); localStorage.setItem('majRealises', String(d.majRealises || 0)); }
   if ((d.majExtras || 0) > loc('majExtras')) {
-    const u = [...new Set([...(chargerCle(CLE_EXTRA) || []), ...(Array.isArray(d.extras) ? d.extras : [])])];
-    sauverCle(CLE_EXTRA, u);
-    u.forEach(id => { const rr = RESERVE.find(x => x.id === id); if (rr && !CATALOGUE.some(c => c.id === id)) CATALOGUE.push(rr); });
-    localStorage.setItem('majExtras', String(d.majExtras || 0));
-  }
-  localStorage.setItem('majSync', String(d.maj || 0));
-}
-
-functi
+    const u = [...new Set([...(chargerCle
