@@ -20,4 +20,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "v2.44 : extraction pour edition par Vibe" && git push)
+          git diff --cached --quiet || (git commit -m "v2.44 : section Nos appareils sous la recherche + filtre Sans cuisson, bulles inutilisees supprimees" && git push)
