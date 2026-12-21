@@ -1,4 +1,18 @@
-ap((i, idx) => {
+(p); });
+  const melange = tickets.sort(() => Math.random() - 0.5);
+  const cats = new Set();
+  const choisis = [];
+  for (const p of melange) {
+    if (choisis.length >= nb) break;
+    if (cats.has(p.cat) && choisis.length < nb - 1) continue;
+    choisis.push(p); cats.add(p.cat);
+  }
+  for (const p of melange) { if (choisis.length >= nb) break; if (!choisis.includes(p)) choisis.push(p); }
+  return choisis.slice(0, nb);
+}
+
+function detailHTML(p, dansMenus) {
+  const ings = p.ing.map((i, idx) => {
     const b = ING_BANNIS.includes(cleIng(i));
     return '<span class="ing' + (b ? ' banni' : '') + '" onclick="basculeIng(event,' + p.id + ',' + idx + ')" title="Cliquer pour bannir cet ingrédient">' + i + '</span>';
   }).join('');
@@ -116,7 +130,7 @@ function afficher() {
   const qn = sansAccent(q);
   const MONDE_KW = /curry|wok|tajine|couscous|kefta|merguez|chorba|harira|chakchouka|massala|masala|tandoori|tikka|dal |sate |satay|pad thai|tom kha|tom yum|bo bun|nem|pho|miso|ramen|yakisoba|okonomiyaki|oyakodon|donburi|bibimbap|kimchi|nasi goreng|rendang|laksa|teriyaki|wasabi|ceviche|feijoada|moqueca|colombo|accras|carry |rougail|fajita|taco|burrito|quesadilla|chili|guacamole|enchilada|paella|gazpacho|pisto |albondigas|bacalhau|jambalaya|gumbo|cajun|moussaka|tzatziki|grecque|souvlaki|falafel|hummus|kebab|boulgour|taboule|carbonara|bolognaise|risotto|saltimbocca|caponata|ribollita|osso buco|al ajillo|fasolada|briam|paneer|aloo gobi|stroganoff|bortsch|kottbullar|stir-fry|soja|sichuan|gremolata/i;
   const estMonde = p => p.monde || MONDE_KW.test(p.nom + ' ' + p.desc);
-  const deCat = p => !catFiltre ? true : (catFiltre === '🌍 Monde' ? estMonde(p) : catFiltre === 'Classiques français' ? p.fam === 'Classiques' : catFiltre === 'Nord-Picardie-Belgique' ? p.fam === 'Nord' : p.cat === catFiltre);
+  const deCat = p => !catFiltre ? true : (catFiltre === '🌍 Monde' ? estMonde(p) : catFiltre === 'Classiques français' ? p.fam === 'Classiques' : catFiltre === 'Nord-Picardie-Belgique' ? p.fam === 'Nord' : catFiltre === 'Alsace' ? p.fam === 'Alsace' : p.cat === catFiltre);
   const motsQ = qn.split(/\s+/).filter(Boolean);
   const correspond = p => !q || motsQ.every(m => sansAccent(p.nom).includes(m) || sansAccent(p.desc).includes(m) || sansAccent(p.cat).includes(m) || p.app.some(a => sansAccent(a).includes(m)) || p.ing.some(i => sansAccent(i).includes(m)));
   const cont = document.getElementById('listePlats');
@@ -490,10 +504,4 @@ function appliquerSync(d) {
   localStorage.setItem('majSync', String(d.maj || 0));
 }
 
-function adopterLegacy(d) {
-  FAVORIS = Array.isArray(d.favoris) ? d.favoris : []; sauverCle(CLE_FAV, FAVORIS);
-  ING_BANNIS = Array.isArray(d.ingBannis) ? d.ingBannis : []; sauverCle(CLE_ING, ING_BANNIS);
-  PLATS_BANNIS = Array.isArray(d.platsBannis) ? d.platsBannis : []; sauverCle(CLE_PLAT, PLATS_BANNIS);
-  sauverCle(CLE_MENUS, Array.isArray(d.menus) ? d.menus : []); menusEngages = chargerMenus();
-  ['majFavoris', 'majIng', 'majPlats', 'majMenus', 'majExtras'].forEach(c => localStorage.setItem(c, String(d.maj || 0)));
-  localStor
+functi

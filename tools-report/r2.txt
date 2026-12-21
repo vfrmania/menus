@@ -1,4 +1,10 @@
-age.setItem('majSync', String(d.maj || 0));
+on adopterLegacy(d) {
+  FAVORIS = Array.isArray(d.favoris) ? d.favoris : []; sauverCle(CLE_FAV, FAVORIS);
+  ING_BANNIS = Array.isArray(d.ingBannis) ? d.ingBannis : []; sauverCle(CLE_ING, ING_BANNIS);
+  PLATS_BANNIS = Array.isArray(d.platsBannis) ? d.platsBannis : []; sauverCle(CLE_PLAT, PLATS_BANNIS);
+  sauverCle(CLE_MENUS, Array.isArray(d.menus) ? d.menus : []); menusEngages = chargerMenus();
+  ['majFavoris', 'majIng', 'majPlats', 'majMenus', 'majExtras'].forEach(c => localStorage.setItem(c, String(d.maj || 0)));
+  localStorage.setItem('majSync', String(d.maj || 0));
 }
 
 function configurerSync() { ouvrirReglages(); }
