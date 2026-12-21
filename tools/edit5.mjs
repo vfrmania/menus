@@ -38,7 +38,7 @@ t = t.replace('</style>', `
 log.push('css ajoute=' + t.includes('v2.48 : boutons'));
 
 // 5. Version v2.48
-if (nOcc('v2.47') !== 2) fail('v2.47=' + nOcc('v2.47'));
+if (nOcc('v2.47') !== 3) fail('v2.47=' + nOcc('v2.47')); // badge + VERSION + commentaire CSS v2.47
 t = t.split('v2.47').join('v2.48');
 const reNv = /const NOUVEAUTES = '[^']*';/;
 if ((t.match(reNv)||[]).length !== 1) fail('NOUVEAUTES');
