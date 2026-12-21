@@ -1,8 +1,8 @@
-depart len=63592 v2.44=2
-etapes wrapped=2 icons=2
-voirAideEtape present=true
+30 recettes valides
+aucun doublon de nom
+plats.js OK: CATALOGUE=1080 RESERVE=500 id max=1656
+fam Alsace=30
 syntaxe script = OK
-final len=64170 v2.45=2
+final index len=64425 v2.46=2
 fin html=true
-apercu e1=
-      <p><b>Étape 1 :</b><span class="aideEtape"> Configurez votre semaine, puis lancez les propositions.</span><span class="aideIcone" onclick="voirAideEtape(this)" title="Aide">?</span></
+apercu chips=
