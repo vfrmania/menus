@@ -1,5 +1,7 @@
-depart len=64425 v2.46=2
+ECHEC: v2.47=3
+depart len=64701 v2.47=3
+renommages ok
+star retiree de actions
+star inseree pres du nom
 css ajoute=true
-syntaxe script = OK
-final len=64701 v2.47=3
-fin html=true
+ECHEC SCRIPT: v2.47=3
